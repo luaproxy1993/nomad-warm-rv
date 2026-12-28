@@ -3,9 +3,9 @@ import { NomadAudio, TRACKS } from './audio.js';
 const STORAGE_KEY = 'nomad09_rv_state_v1';
 
 const WEATHERS = [
-  { id: 'rain_pine', label: '雨夜松林公路', desc: '细雨轻拍前挡，松林路灯在湿润沥青上拉出暖色倒影。' },
-  { id: 'snow_pass', label: '雪夜盘山道', desc: '微雪掠过山脊护栏，车内暖风与恒温座舱隔绝寒意。' },
-  { id: 'coast_dusk', label: '海岸霓虹黄昏', desc: '海雾与晚霞交界，远处灯塔和港湾暖灯缓缓退去。' },
+  { id: 'rain_pine', label: '雨夜松林营地', desc: '细雨轻落在静谧松林营地，低矮灯桩在湿润地面上映出暖光。' },
+  { id: 'snow_pass', label: '雪夜松林营地', desc: '细雪轻轻落在营地松枝上，车内暖风把寒意隔在窗外。' },
+  { id: 'coast_dusk', label: '海岸黄昏营地', desc: '房车停在海岸边，晚霞与远处港湾暖灯静静亮着。' },
   { id: 'aurora_camp', label: '极光荒野营地', desc: '静谧荒原上空泛起淡绿微光，适合停靠扎营发呆。' },
 ];
 
@@ -16,13 +16,12 @@ const SCENES = [
     name: '驾驶室',
     short: '驾驶室',
     desc: '全景挡风窗 · 暖琥珀中控',
-    story: '雨夜松林在宽大前挡外缓缓流过，钛灰与黄铜中控亮着柔和琥珀微光，杯架里的热饮正冒着白气。',
-    campStory: '房车已稳稳停靠在雨夜松林营地空地上，挡风窗外松影静谧、低矮营灯微亮，车内暖饮正冒着白气。',
-    videos: { cruise: './videos/rv01_cockpit_cruise.mp4', camp: './videos/rv01_cockpit_camp.mp4' },
-    posters: { cruise: './assets/scenes/rv01_cockpit.png', camp: './assets/scenes/rv01_cockpit_camp.png' },
+    story: '房车已稳稳停靠在雨夜松林营地空地上，挡风窗外松影静谧、低矮营灯微亮，车内暖饮正冒着白气。',
+    video: './videos/rv01_cockpit_camp.mp4',
+    poster: './assets/scenes/rv01_cockpit_camp.png',
     hotspots: [
-      { x: 44, y: 58, label: '中控路线与天气', closeup: 'cockpit' },
-      { x: 32, y: 26, label: '车外路段氛围', closeup: 'cockpit' },
+      { x: 44, y: 58, label: '营地中控', closeup: 'cockpit' },
+      { x: 32, y: 26, label: '营地窗外氛围', closeup: 'cockpit' },
       { x: 58, y: 78, label: '啜一口热饮', action: 'sipMug' },
     ],
   },
@@ -33,8 +32,8 @@ const SCENES = [
     short: '小厨房',
     desc: '一尘不染 · 自热料理台',
     story: '收拾得干干净净的胡桃木小厨房，彩色自热餐盒码得整整齐齐，恒温烧水壶正在琥珀加热环上轻轻吐雾。',
-    videos: { cruise: './videos/rv02_kitchen_cruise.mp4', camp: './videos/rv02_kitchen_camp.mp4' },
-    posters: { cruise: './assets/scenes/rv02_kitchen.png', camp: './assets/scenes/rv02_kitchen.png' },
+    video: './videos/rv02_kitchen_camp.mp4',
+    poster: './assets/scenes/rv02_kitchen.png',
     hotspots: [
       { x: 35, y: 64, label: '自热食品冲泡', closeup: 'selfheat' },
       { x: 67, y: 63, label: '恒温烧水加热', closeup: 'selfheat' },
@@ -48,8 +47,8 @@ const SCENES = [
     short: '工作台',
     desc: '移动书房 · 黄铜咖啡机',
     story: '两块发着柔和暖光的极简屏幕静静运行着路线与日记，手边黄铜咖啡机随时能萃出一杯焦糖拿铁。',
-    videos: { cruise: './videos/rv03_desk_cruise.mp4', camp: './videos/rv03_desk_camp.mp4' },
-    posters: { cruise: './assets/scenes/rv03_desk.png', camp: './assets/scenes/rv03_desk.png' },
+    video: './videos/rv03_desk_camp.mp4',
+    poster: './assets/scenes/rv03_desk.png',
     hotspots: [
       { x: 54, y: 44, label: '双屏终端 · 日记与委托', closeup: 'terminal' },
       { x: 81, y: 57, label: '咖啡机萃取特写', closeup: 'coffee' },
@@ -63,8 +62,8 @@ const SCENES = [
     short: '卧室',
     desc: '金色灯珠串 · 熟睡橘猫',
     story: '顶棚垂着一圈暖金色灯珠串，粗针织毛毯与毛绒玩具中间，一只橘猫正蜷成毛球发出细微的呼噜声。',
-    videos: { cruise: './videos/rv04_bedroom_cruise.mp4', camp: './videos/rv04_bedroom_camp.mp4' },
-    posters: { cruise: './assets/scenes/rv04_bedroom.png', camp: './assets/scenes/rv04_bedroom.png' },
+    video: './videos/rv04_bedroom_camp.mp4',
+    poster: './assets/scenes/rv04_bedroom.png',
     hotspots: [
       { x: 53, y: 63, label: '近景撸猫', closeup: 'cat' },
       { x: 34, y: 15, label: '调节灯珠串', closeup: 'cat' },
@@ -78,8 +77,8 @@ const SCENES = [
     short: '淋浴间',
     desc: '夜雨天窗 · 绿植与雾气镜',
     story: '头顶天窗外细雨轻敲松枝，垂挂的绿萝在鼠尾草绿砖墙间舒展，花洒散出温润的薄雾。',
-    videos: { cruise: './videos/rv05_shower_cruise.mp4', camp: './videos/rv05_shower_camp.mp4' },
-    posters: { cruise: './assets/scenes/rv05_shower.png', camp: './assets/scenes/rv05_shower.png' },
+    video: './videos/rv05_shower_camp.mp4',
+    poster: './assets/scenes/rv05_shower.png',
     hotspots: [
       { x: 33, y: 64, label: '雾气镜面涂鸦', closeup: 'mirror' },
       { x: 49, y: 19, label: '天窗听雨', closeup: 'mirror' },
@@ -93,8 +92,8 @@ const SCENES = [
     short: '收纳仓',
     desc: '燃料监控 · 无人机调度',
     story: '暖琥珀灯带照亮模块化补给箱，墙面图形仪表实时汇报燃料液位、净水循环与送货无人机航线。',
-    videos: { cruise: './videos/rv06_storage_cruise.mp4', camp: './videos/rv06_storage_camp.mp4' },
-    posters: { cruise: './assets/scenes/rv06_storage.png', camp: './assets/scenes/rv06_storage.png' },
+    video: './videos/rv06_storage_camp.mp4',
+    poster: './assets/scenes/rv06_storage.png',
     hotspots: [
       { x: 24, y: 45, label: '能源与无人机补给', closeup: 'drone' },
       { x: 67, y: 75, label: '清点补给箱', action: 'openStatusTab' },
@@ -108,8 +107,8 @@ const SCENES = [
     short: '回收玄关',
     desc: '气密舱门 · 投递拆箱坞',
     story: '温暖车厢与外界夜雨的缓冲带，冲锋衣与户外靴整齐收好，投递舱里闪着暖灯等待拆箱。',
-    videos: { cruise: './videos/rv07_airlock_cruise.mp4', camp: './videos/rv07_airlock_camp.mp4' },
-    posters: { cruise: './assets/scenes/rv07_airlock.png', camp: './assets/scenes/rv07_airlock.png' },
+    video: './videos/rv07_airlock_camp.mp4',
+    poster: './assets/scenes/rv07_airlock.png',
     hotspots: [
       { x: 75, y: 64, label: '无人机投递舱拆箱', closeup: 'drone' },
       { x: 47, y: 56, label: '烘干冲锋衣与靴子', action: 'dryJacket' },
@@ -123,11 +122,11 @@ const SCENES = [
     short: '观景卡座',
     desc: '防雾落地窗 · 黑胶小音箱',
     story: '车尾环绕式落地窗外是雨雾松林山谷与远方海岸灯火，胡桃木桌上的暖台灯与复古小音箱正适合发呆。',
-    videos: { cruise: './videos/rv08_lounge_cruise.mp4', camp: './videos/rv08_lounge_camp.mp4' },
-    posters: { cruise: './assets/scenes/rv08_lounge.png', camp: './assets/scenes/rv08_lounge.png' },
+    video: './videos/rv08_lounge_camp.mp4',
+    poster: './assets/scenes/rv08_lounge.png',
     hotspots: [
       { x: 56, y: 56, label: '调节 Lofi 黑胶音景', action: 'openAudioTab' },
-      { x: 38, y: 32, label: '切换窗外路段风景', closeup: 'cockpit' },
+      { x: 38, y: 32, label: '营地窗外氛围', closeup: 'cockpit' },
       { x: 20, y: 72, label: '窝进卡座发呆', action: 'relaxLounge' },
     ],
   },
@@ -137,7 +136,7 @@ const CLOSEUP_META = [
   { id: 'selfheat', icon: '🍲', label: '自热食品' },
   { id: 'coffee', icon: '☕', label: '咖啡萃取' },
   { id: 'terminal', icon: '🖥️', label: '双屏终端' },
-  { id: 'cockpit', icon: '🧭', label: '中控换景' },
+  { id: 'cockpit', icon: '🧭', label: '营地中控' },
   { id: 'cat', icon: '🐱', label: '撸猫调灯' },
   { id: 'mirror', icon: '🪞', label: '雾气镜涂鸦' },
   { id: 'drone', icon: '📦', label: '无人机补给' },
@@ -146,7 +145,9 @@ const CLOSEUP_META = [
 const DEFAULT_STATE = {
   sceneIndex: 0,
   weather: 'rain_pine',
-  driveMode: 'cruise',
+  campLanterns: true,
+  defrostOn: false,
+  roofGlow: true,
   wipersOn: true,
   fairyMode: 'steady',
   warmth: 76,
@@ -179,7 +180,7 @@ const DEFAULT_STATE = {
 
 const GIGS = [
   { id: 'gig_buoy', title: '校准松林气象浮标遥测', reward: 45 },
-  { id: 'gig_map', title: '整理海岸公路离线图谱', reward: 55 },
+  { id: 'gig_map', title: '整理海岸营地离线图谱', reward: 55 },
   { id: 'gig_log', title: '归档夜航自动驾驶日志', reward: 40 },
   { id: 'gig_grid', title: '微调固态电池均衡曲线', reward: 60 },
 ];
@@ -207,6 +208,7 @@ function loadState() {
 }
 
 let state = loadState();
+if (state && 'driveMode' in state) delete state.driveMode;
 const audio = new NomadAudio();
 let activeVideoSlot = 'a';
 let activeCloseup = null;
@@ -233,14 +235,14 @@ function showToast(msg) {
 function nextIdxSafe() { return state.sceneIndex; }
 
 const PRIMARY_CLOSEUP = {
-  rv01_cockpit: { id: 'cockpit', label: '中控换景' },
+  rv01_cockpit: { id: 'cockpit', label: '营地中控' },
   rv02_kitchen: { id: 'selfheat', label: '自热食品' },
   rv03_desk: { id: 'coffee', label: '意式咖啡' },
   rv04_bedroom: { id: 'cat', label: '近景撸猫' },
   rv05_shower: { id: 'mirror', label: '雾气镜涂鸦' },
   rv06_storage: { id: 'drone', label: '无人机补给' },
   rv07_airlock: { id: 'drone', label: '无人机补给' },
-  rv08_lounge: { id: 'cockpit', label: '切换窗外风景' },
+  rv08_lounge: { id: 'cockpit', label: '营地氛围' },
 };
 
 // ---------- Pan canvas (drag to look around) ----------
@@ -288,29 +290,15 @@ function rememberPan() {
   saveState();
 }
 
-// ---------- Stage Video Crossfade (Dual Mode: cruise / camp) ----------
-function getModeKey() {
-  return state.driveMode === 'camp' ? 'camp' : 'cruise';
-}
-
-function getSceneVideo(scene) {
-  const mode = getModeKey();
-  return (scene.videos && scene.videos[mode]) || scene.video;
-}
-
-function getScenePoster(scene) {
-  const mode = getModeKey();
-  return (scene.posters && scene.posters[mode]) || scene.poster;
-}
-
+// ---------- Stage Video Crossfade (single parked camp loop) ----------
 function crossfadeStageVideo(scene) {
   const vidA = document.getElementById('video-a');
   const vidB = document.getElementById('video-b');
   const incoming = activeVideoSlot === 'a' ? vidB : vidA;
   const outgoing = activeVideoSlot === 'a' ? vidA : vidB;
 
-  incoming.poster = getScenePoster(scene);
-  incoming.src = getSceneVideo(scene);
+  incoming.poster = scene.poster;
+  incoming.src = scene.video;
   incoming.load();
   const playPromise = incoming.play();
   if (playPromise) playPromise.catch(() => {});
@@ -318,27 +306,6 @@ function crossfadeStageVideo(scene) {
   incoming.classList.add('active');
   outgoing.classList.remove('active');
   activeVideoSlot = activeVideoSlot === 'a' ? 'b' : 'a';
-}
-
-function setDriveMode(mode, silent = false) {
-  const nextMode = mode === 'camp' ? 'camp' : 'cruise';
-  const changed = state.driveMode !== nextMode;
-  state.driveMode = nextMode;
-  saveState();
-  if (!silent) audio.playSwitchClick();
-  if (changed) {
-    crossfadeStageVideo(SCENES[state.sceneIndex]);
-  }
-  renderSceneUI();
-  renderStatusUI();
-  if (activeCloseup === 'cockpit') renderCloseup('cockpit');
-  if (!silent) {
-    showToast(
-      nextMode === 'camp'
-        ? '⛺ 已靠边停稳扎营 · 全舱切换至静谧松林营地模式'
-        : '🛣️ 重新启程巡航 · 全舱窗景恢复夜间行车流动'
-    );
-  }
 }
 
 function switchScene(index, silent = false) {
@@ -359,7 +326,7 @@ function renderSceneUI() {
   document.getElementById('scene-title').textContent = scene.name;
   document.getElementById('scene-desc').textContent = scene.desc;
   document.getElementById('drawer-scene-tag').textContent = `${scene.num} / 08`;
-  document.getElementById('drawer-scene-story').textContent = (state.driveMode === 'camp' && scene.campStory) ? scene.campStory : scene.story;
+  document.getElementById('drawer-scene-story').textContent = scene.story;
 
   // Tint
   const tint = document.getElementById('stage-tint');
@@ -429,10 +396,9 @@ function renderSceneUI() {
 
 function renderStatusUI() {
   const w = WEATHERS.find((x) => x.id === state.weather) || WEATHERS[0];
-  const chipDrive = document.getElementById('chip-drive');
-  chipDrive.textContent = state.driveMode === 'cruise' ? '巡航中' : '已扎营';
-  chipDrive.classList.toggle('is-camp', state.driveMode === 'camp');
-  chipDrive.setAttribute('aria-pressed', String(state.driveMode === 'camp'));
+  document.body.classList.toggle('camp-lanterns-off', state.campLanterns === false);
+  document.body.classList.toggle('camp-defrost', !!state.defrostOn);
+  document.body.classList.toggle('camp-roof-off', state.roofGlow === false);
   document.getElementById('chip-weather').textContent = w.label;
   document.getElementById('chip-fuel').textContent = `能源 ${state.fuel}%`;
   document.getElementById('chip-credits').textContent = `${state.credits} CR`;
@@ -450,7 +416,7 @@ function renderStatusUI() {
   document.getElementById('val-fuel').textContent = state.fuel + '%';
   document.getElementById('meter-water').style.width = state.water + '%';
   document.getElementById('val-water').textContent = state.water + '%';
-  document.getElementById('status-mode-badge').textContent = state.driveMode === 'cruise' ? '巡航耗能中' : '营地休整 · 太阳能微充';
+  document.getElementById('status-mode-badge').textContent = '营地休整 · 太阳能微充';
   document.getElementById('status-credits-badge').textContent = `${state.credits} CR`;
 
   const invGrid = document.getElementById('inv-grid');
@@ -492,7 +458,7 @@ function renderStatusUI() {
 
   // Hotspots button
   document.getElementById('btn-hotspots').classList.toggle('active', state.showHotspots);
-  audio.setWeatherProfile(state.weather, state.driveMode);
+  audio.setWeatherProfile(state.weather);
 }
 
 function runQuickAction(action) {
@@ -722,7 +688,7 @@ function renderCloseup(id) {
 
   if (id === 'terminal') {
     kicker.textContent = '03 双屏工作台 · 移动终端特写';
-    title.textContent = '双屏行车雷达 · 日记与微委托';
+    title.textContent = '双屏营地雷达 · 日记与微委托';
     const droneDotX = state.drone.status === 'enroute'
       ? 235 - Math.round(((state.drone.total - state.drone.eta) / state.drone.total) * 115)
       : 120;
@@ -731,7 +697,7 @@ function renderCloseup(id) {
         <div class="term-screen">
           <div class="term-head">
             <span>LEFT · 航线与无人机雷达</span>
-            <span>${state.driveMode === 'cruise' ? '62 km/h' : 'CAMP 0 km/h'}</span>
+            <span>营地驻车</span>
           </div>
           <svg class="radar-svg" viewBox="0 0 280 180">
             <defs>
@@ -748,12 +714,12 @@ function renderCloseup(id) {
             <circle cx="${droneDotX}" cy="64" r="4.5" fill="#6cc2b3" />
             <text x="${droneDotX - 18}" y="53" fill="#6cc2b3" font-size="9">${state.drone.status === 'enroute' ? 'DRONE ETA ' + state.drone.eta + 's' : 'DRONE DOCKED'}</text>
           </svg>
-          <p class="muted-text">当前路段：${(WEATHERS.find(w => w.id === state.weather) || WEATHERS[0]).label} · 信用点余额 ${state.credits} CR</p>
+          <p class="muted-text">营地氛围：${(WEATHERS.find(w => w.id === state.weather) || WEATHERS[0]).label} · 信用点余额 ${state.credits} CR</p>
         </div>
 
         <div class="term-screen">
           <div class="term-head">
-            <span>RIGHT · 行车日记 / 远程微委托</span>
+            <span>RIGHT · 营地日记 / 远程微委托</span>
             <div style="display:flex;gap:4px">
               <button type="button" class="secondary-btn active" id="rtab-journal" style="padding:3px 8px;font-size:11px">日记</button>
               <button type="button" class="secondary-btn" id="rtab-gigs" style="padding:3px 8px;font-size:11px">微委托</button>
@@ -762,7 +728,7 @@ function renderCloseup(id) {
 
           <div id="term-journal-pane" style="display:flex;flex-direction:column;gap:7px">
             <textarea class="journal-input" id="journal-input" placeholder="记下此刻窗外的雨声、猫猫或路过的小镇…"></textarea>
-            <button type="button" class="primary-btn" id="btn-save-journal">写入行车日记</button>
+            <button type="button" class="primary-btn" id="btn-save-journal">写入营地日记</button>
             <div class="journal-list" id="journal-list"></div>
           </div>
 
@@ -835,22 +801,23 @@ function renderCloseup(id) {
       audio.playSwitchClick();
       saveState();
       renderJournal();
-      showToast('已记入行车日记。');
+      showToast('已记入营地日记。');
     });
     return;
   }
 
   if (id === 'cockpit') {
-    kicker.textContent = '01 驾驶室 · 中控特写';
-    title.textContent = '中控仪表与车外路段氛围';
+    kicker.textContent = '01 驾驶室 · 营地中控特写';
+    title.textContent = '营地驻车中控';
     body.innerHTML = `
       <div class="closeup-stage">
-        <img class="closeup-img" src="./assets/closeups/closeup_cockpit.png" alt="驾驶室中控近景特写" />
+        <img class="closeup-img" src="./assets/closeups/closeup_cockpit.png" alt="停靠在雨夜松林营地的驾驶室中控近景" />
       </div>
       <div class="closeup-controls">
         <div class="action-row">
-          <button type="button" class="secondary-btn ${state.driveMode === 'cruise' ? 'active' : ''}" id="btn-mode-cruise">🛣️ 自动驾驶巡航</button>
-          <button type="button" class="secondary-btn ${state.driveMode === 'camp' ? 'active' : ''}" id="btn-mode-camp">⛺ 靠边安全扎营</button>
+          <button type="button" class="secondary-btn ${state.campLanterns !== false ? 'active' : ''}" id="btn-camp-lanterns">🏮 营地灯桩：${state.campLanterns !== false ? '亮着' : '已熄'}</button>
+          <button type="button" class="secondary-btn ${state.defrostOn ? 'active' : ''}" id="btn-defrost">♨️ 暖风除雾：${state.defrostOn ? '开启' : '关闭'}</button>
+          <button type="button" class="secondary-btn ${state.roofGlow !== false ? 'active' : ''}" id="btn-roof-glow">💡 车顶暖光：${state.roofGlow !== false ? '开启' : '关闭'}</button>
           <button type="button" class="secondary-btn ${state.wipersOn ? 'active' : ''}" id="btn-wipers">🌧️ 雨刷：${state.wipersOn ? '开启' : '关闭'}</button>
         </div>
         <div class="choice-row" id="weather-choices">
@@ -859,8 +826,24 @@ function renderCloseup(id) {
         <p class="muted-text" id="weather-desc">${(WEATHERS.find((w) => w.id === state.weather) || WEATHERS[0]).desc}</p>
       </div>
     `;
-    body.querySelector('#btn-mode-cruise').addEventListener('click', () => setDriveMode('cruise'));
-    body.querySelector('#btn-mode-camp').addEventListener('click', () => setDriveMode('camp'));
+    body.querySelector('#btn-camp-lanterns').addEventListener('click', () => {
+      state.campLanterns = state.campLanterns === false;
+      audio.playSwitchClick();
+      saveState(); renderStatusUI(); renderCloseup('cockpit');
+      showToast(state.campLanterns ? '营地灯桩亮起，松林空地映着暖黄光。' : '营地灯桩已熄，只剩车内暖光。');
+    });
+    body.querySelector('#btn-defrost').addEventListener('click', () => {
+      state.defrostOn = !state.defrostOn;
+      audio.playSwitchClick();
+      saveState(); renderStatusUI(); renderCloseup('cockpit');
+      showToast(state.defrostOn ? '暖风除雾已开启，挡风玻璃慢慢透亮。' : '暖风除雾已关闭。');
+    });
+    body.querySelector('#btn-roof-glow').addEventListener('click', () => {
+      state.roofGlow = state.roofGlow === false;
+      audio.playSwitchClick();
+      saveState(); renderStatusUI(); renderCloseup('cockpit');
+      showToast(state.roofGlow ? '车顶暖光亮起，座舱更暖了一点。' : '车顶暖光已关闭。');
+    });
     body.querySelector('#btn-wipers').addEventListener('click', () => {
       state.wipersOn = !state.wipersOn;
       audio.playSwitchClick();
@@ -872,7 +855,7 @@ function renderCloseup(id) {
         audio.playSwitchClick();
         saveState(); renderSceneUI(); renderStatusUI(); renderCloseup('cockpit');
         const w = WEATHERS.find((x) => x.id === state.weather);
-        showToast(`车外路段已切换：${w.label}`);
+        showToast(`营地氛围已切换：${w.label}`);
       });
     });
     return;
@@ -1099,11 +1082,7 @@ function renderCloseup(id) {
 let energyTick = 0;
 setInterval(() => {
   energyTick += 1;
-  if (state.driveMode === 'cruise' && energyTick % 45 === 0 && state.fuel > 5) {
-    state.fuel = clamp(state.fuel - 1, 5, 100);
-    saveState();
-    renderStatusUI();
-  } else if (state.driveMode === 'camp' && energyTick % 60 === 0 && state.fuel < 100) {
+  if (energyTick % 60 === 0 && state.fuel < 100) {
     state.fuel = clamp(state.fuel + 1, 0, 100);
     saveState();
     renderStatusUI();
@@ -1164,10 +1143,6 @@ function init() {
   });
 
   // Topbar & Stage Controls
-  const chipDriveBtn = document.getElementById('chip-drive');
-  if (chipDriveBtn) {
-    chipDriveBtn.addEventListener('click', () => setDriveMode(state.driveMode === 'cruise' ? 'camp' : 'cruise'));
-  }
   document.getElementById('btn-hotspots').addEventListener('click', () => {
     state.pureMode = !state.pureMode;
     state.showHotspots = !state.pureMode;
@@ -1217,12 +1192,12 @@ function init() {
 
   const toggleAudioUI = () => {
     audio.toggle();
-    audio.setWeatherProfile(state.weather, state.driveMode);
+    audio.setWeatherProfile(state.weather);
     renderPlayer(audio.snapshot());
   };
   document.getElementById('btn-play-track').addEventListener('click', () => {
     audio.toggleMusic();
-    audio.setWeatherProfile(state.weather, state.driveMode);
+    audio.setWeatherProfile(state.weather);
   });
   document.getElementById('btn-prev-track').addEventListener('click', () => audio.prev());
   document.getElementById('btn-next-track').addEventListener('click', () => audio.next());
@@ -1230,7 +1205,7 @@ function init() {
   document.getElementById('btn-audio').addEventListener('click', toggleAudioUI);
   document.getElementById('btn-audio-toggle-big').addEventListener('click', toggleAudioUI);
 
-  ['music', 'vinyl', 'rain', 'engine'].forEach((k) => {
+  ['music', 'vinyl', 'rain', 'pine'].forEach((k) => {
     document.getElementById(`vol-${k}`).addEventListener('input', (e) => {
       audio.setVolume(k, Number(e.target.value) / 100);
     });
@@ -1312,7 +1287,7 @@ function wireImmersiveUI() {
   // Mini player
   document.getElementById('btn-mini-play').addEventListener('click', () => {
     audio.toggleMusic();
-    audio.setWeatherProfile(state.weather, state.driveMode);
+    audio.setWeatherProfile(state.weather);
   });
   document.getElementById('btn-mini-next').addEventListener('click', () => audio.next());
   document.getElementById('btn-mini-open').addEventListener('click', () => openSheet('audio-sheet'));

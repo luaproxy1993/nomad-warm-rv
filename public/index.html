@@ -28,11 +28,9 @@
     <div class="loc">
       <h1 class="loc-title"><span id="scene-num">01</span><span class="loc-sep">·</span><span id="scene-title">驾驶室</span></h1>
       <p class="loc-sub">
-        <span id="chip-weather">雨夜松林公路</span>
+        <span id="chip-weather">雨夜松林营地</span>
         <span class="loc-dot">·</span>
         <span id="chip-fuel">能源 84%</span>
-        <span class="loc-dot">·</span>
-        <button class="drive-pill" id="chip-drive" type="button" title="点击切换自动驾驶巡航 / 靠边安营扎寨">巡航中</button>
         <span class="scene-desc hidden" id="scene-desc"></span>
       </p>
     </div>
@@ -132,7 +130,7 @@
         <div class="card">
           <div class="card-head">
             <span class="card-kicker">房车核心能源</span>
-            <span class="card-badge" id="status-mode-badge">巡航模式</span>
+            <span class="card-badge" id="status-mode-badge">营地休整 · 太阳能微充</span>
           </div>
           <div class="meter-list">
             <div class="meter-row">
@@ -200,7 +198,7 @@
             <button class="secondary-btn" id="btn-loop-mode" type="button" title="切换顺序连播 / 单曲循环">顺序连播</button>
           </div>
           <div class="track-list" id="track-list"></div>
-          <p class="credit-line" id="music-credit">音乐：Purrple Cat《Up All Night》· CC BY 4.0 · <a href="https://purrplecat.itch.io" target="_blank" rel="noopener noreferrer">purrplecat.itch.io</a> · 来源 <a href="https://opengameart.org/content/purrple-cat-up-all-night-lofi-album" target="_blank" rel="noopener noreferrer">OpenGameArt</a>。环境音（黑胶 / 雨雪 / 引擎）仍可独立叠加。</p>
+          <p class="credit-line" id="music-credit">音乐：Purrple Cat《Up All Night》· CC BY 4.0 · <a href="https://purrplecat.itch.io" target="_blank" rel="noopener noreferrer">purrplecat.itch.io</a> · 来源 <a href="https://opengameart.org/content/purrple-cat-up-all-night-lofi-album" target="_blank" rel="noopener noreferrer">OpenGameArt</a>。环境音（黑胶 / 雨雪 / 营地松风）仍可独立叠加。</p>
           <button class="secondary-btn full-w" id="btn-audio-toggle-big" type="button">开启音乐 + 环境音</button>
         </div>
 
@@ -222,8 +220,8 @@
               <input type="range" id="vol-rain" min="0" max="100" value="42" />
             </label>
             <label class="slider-row">
-              <span>轻引擎声</span>
-              <input type="range" id="vol-engine" min="0" max="100" value="24" />
+              <span>营地松风</span>
+              <input type="range" id="vol-pine" min="0" max="100" value="24" />
             </label>
           </div>
         </div>

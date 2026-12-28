@@ -39,14 +39,13 @@ export class NomadAudio {
   constructor() {
     this.ctx = null;
     this.running = false;
-    this.driveMode = 'cruise'; // ambient beds on/off (top-bar 音景)
     this.musicPlaying = false;
     this.musicWanted = false;
     this.trackIndex = 0;
     this.loopOne = false;
     this.loading = false;
     this.loadError = false;
-    this.volumes = { music: 0.72, vinyl: 0.28, rain: 0.42, engine: 0.24 };
+    this.volumes = { music: 0.72, vinyl: 0.28, rain: 0.42, pine: 0.24 };
     this.gains = {};
     this.rainFilter = null;
     this.listeners = new Set();
@@ -192,23 +191,18 @@ export class NomadAudio {
     vinylSrc.connect(vFilt).connect(this.gains.vinyl).connect(this.gains.master);
     vinylSrc.start();
 
-    // Gentle RV engine low hum
-    const engOsc = ctx.createOscillator();
-    engOsc.type = 'sine';
-    engOsc.frequency.value = 54;
-    const engOsc2 = ctx.createOscillator();
-    engOsc2.type = 'triangle';
-    engOsc2.frequency.value = 81;
-    const engFilt = ctx.createBiquadFilter();
-    engFilt.type = 'lowpass';
-    engFilt.frequency.value = 120;
-    this.gains.engine = ctx.createGain();
-    this.gains.engine.gain.value = this.volumes.engine * 0.12;
-    engOsc.connect(engFilt);
-    engOsc2.connect(engFilt);
-    engFilt.connect(this.gains.engine).connect(this.gains.master);
-    engOsc.start();
-    engOsc2.start();
+    // Soft campsite pine wind (no engine hum)
+    const pineSrc = ctx.createBufferSource();
+    pineSrc.buffer = this._createNoiseBuffer(5);
+    pineSrc.loop = true;
+    const pineFilt = ctx.createBiquadFilter();
+    pineFilt.type = 'lowpass';
+    pineFilt.frequency.value = 420;
+    pineFilt.Q.value = 0.6;
+    this.gains.pine = ctx.createGain();
+    this.gains.pine.gain.value = this.volumes.pine * 0.10;
+    pineSrc.connect(pineFilt).connect(this.gains.pine).connect(this.gains.master);
+    pineSrc.start();
   }
 
   _setAmbient(on) {
@@ -313,17 +307,14 @@ export class NomadAudio {
       return;
     }
     if (!this.ctx || !this.gains[key]) return;
-    const scale = key === 'rain' ? 0.22 : key === 'vinyl' ? 0.16 : (this.driveMode === 'camp' ? 0 : 0.12);
+    const scale = key === 'rain' ? 0.22 : key === 'vinyl' ? 0.16 : 0.10;
     this.gains[key].gain.setTargetAtTime(Math.max(0.0001, val01 * scale), this.ctx.currentTime, 0.08);
   }
 
-  setWeatherProfile(weather, driveMode) {
-    this.driveMode = driveMode === 'camp' ? 'camp' : 'cruise';
+  setWeatherProfile(weather) {
     if (!this.ctx || !this.rainFilter) return;
     const freqMap = { rain_pine: 980, snow_pass: 540, coast_dusk: 720, aurora_camp: 420 };
     this.rainFilter.frequency.setTargetAtTime(freqMap[weather] || 900, this.ctx.currentTime, 0.35);
-    const targetEng = this.driveMode === 'cruise' ? Math.max(0.0001, this.volumes.engine * 0.12) : 0.0001;
-    this.gains.engine.gain.setTargetAtTime(targetEng, this.ctx.currentTime, 0.45);
   }
 
   // Tactile SFX (always works on user click even if ambient music is off)

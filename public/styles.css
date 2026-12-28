@@ -1561,3 +1561,8 @@ body.pure .grad-top, body.pure .grad-bottom { opacity: 0; }
   background: rgba(102, 168, 120, 0.34);
   border-color: rgba(146, 206, 158, 0.82);
 }
+
+/* Parked campsite ambience toggles */
+body.camp-lanterns-off .stage-tint { filter: brightness(0.92) saturate(0.92); }
+body.camp-defrost .stage-tint { filter: brightness(1.05) saturate(1.04); }
+body.camp-roof-off .stage-video { filter: brightness(0.94); }
