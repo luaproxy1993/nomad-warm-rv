@@ -1,0 +1,7 @@
+videos/raw/
+videos/state/
+videos/logs/
+videos/check/
+qa/*.png
+qa/*.jpg
+.DS_Store
