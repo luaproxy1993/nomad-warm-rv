@@ -1033,12 +1033,8 @@ function init() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'secondary-btn' + (idx === 0 ? ' active' : '');
-    b.textContent = t.name;
-    b.addEventListener('click', () => {
-      audio.setTrack(idx);
-      tList.querySelectorAll('button').forEach((x, i) => x.classList.toggle('active', i === idx));
-      if (!audio.running) toggleAudioUI();
-    });
+    b.innerHTML = `<span>${t.title}</span><span class="track-meta">${t.artist} · ${t.license}</span>`;
+    b.addEventListener('click', () => audio.setTrack(idx));
     tList.appendChild(b);
   });
 
@@ -1057,13 +1053,57 @@ function init() {
     renderStatusUI();
   });
 
-  const toggleAudioUI = () => {
-    const on = audio.toggle();
-    document.getElementById('btn-audio').classList.toggle('active', on);
-    document.getElementById('audio-state-badge').textContent = on ? '播放中' : '已静音';
-    document.getElementById('btn-audio-toggle-big').textContent = on ? '静音 Lofi 音景' : '开启温暖 Lofi 音景';
-    audio.setWeatherProfile(state.weather, state.driveMode);
+  const fmtTime = (s) => {
+    if (!Number.isFinite(s) || s < 0) return '0:00';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2, '0');
   };
+
+  const renderPlayer = (snap) => {
+    const t = snap.track;
+    document.getElementById('np-title').textContent = t.title;
+    document.getElementById('np-meta').textContent = snap.error
+      ? '这首暂时没加载出来，可以换下一首'
+      : snap.loading && snap.wanted
+        ? `${t.artist} · ${t.license} · 加载中…`
+        : `${t.artist} · ${t.license}`;
+    document.getElementById('np-time').textContent = fmtTime(snap.currentTime);
+    document.getElementById('np-dur').textContent = fmtTime(snap.duration);
+    const pct = snap.duration > 0 ? Math.min(100, (snap.currentTime / snap.duration) * 100) : 0;
+    document.getElementById('np-bar').style.width = pct + '%';
+    const playBtn = document.getElementById('btn-play-track');
+    playBtn.textContent = snap.wanted && !snap.error ? '❚❚ 暂停' : '▶ 播放';
+    document.getElementById('btn-loop-mode').textContent = snap.loopOne ? '单曲循环' : '顺序连播';
+    document.getElementById('btn-loop-mode').classList.toggle('active', snap.loopOne);
+    tList.querySelectorAll('button').forEach((x, i) => x.classList.toggle('active', i === snap.index));
+
+    const soundOn = snap.ambientOn || snap.wanted;
+    document.getElementById('btn-audio').classList.toggle('active', soundOn);
+    const badge = document.getElementById('audio-state-badge');
+    if (snap.error) badge.textContent = '加载失败';
+    else if (snap.loading && snap.wanted) badge.textContent = '加载中';
+    else if (snap.playing) badge.textContent = '播放中';
+    else if (snap.ambientOn) badge.textContent = '仅环境音';
+    else badge.textContent = '未开启';
+    document.getElementById('btn-audio-toggle-big').textContent = soundOn ? '暂停音乐与环境音' : '开启音乐 + 环境音';
+  };
+
+  audio.onChange(renderPlayer);
+  renderPlayer(audio.snapshot());
+
+  const toggleAudioUI = () => {
+    audio.toggle();
+    audio.setWeatherProfile(state.weather, state.driveMode);
+    renderPlayer(audio.snapshot());
+  };
+  document.getElementById('btn-play-track').addEventListener('click', () => {
+    audio.toggleMusic();
+    audio.setWeatherProfile(state.weather, state.driveMode);
+  });
+  document.getElementById('btn-prev-track').addEventListener('click', () => audio.prev());
+  document.getElementById('btn-next-track').addEventListener('click', () => audio.next());
+  document.getElementById('btn-loop-mode').addEventListener('click', () => audio.toggleLoopMode());
   document.getElementById('btn-audio').addEventListener('click', toggleAudioUI);
   document.getElementById('btn-audio-toggle-big').addEventListener('click', toggleAudioUI);
 

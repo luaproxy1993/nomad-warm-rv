@@ -1,50 +1,133 @@
-// Pure Web Audio Lofi & Tactile SFX Engine for NOMAD-09
+// NOMAD-09 audio: real CC-BY Lofi tracks (HTMLAudioElement) + Web Audio ambient beds + tactile SFX
+
 export const TRACKS = [
   {
-    id: 'rhodes_rain',
-    name: '雨夜公路 · 暖调 Rhodes',
-    bpm: 72,
-    chords: [
-      [261.63, 329.63, 392.00, 493.88], // Cmaj7
-      [220.00, 261.63, 329.63, 392.00], // Am7
-      [174.61, 220.00, 261.63, 329.63], // Fmaj7
-      [196.00, 246.94, 293.66, 349.23], // G7
-    ],
+    id: 'cold_rainy',
+    title: 'Cold & Rainy',
+    artist: 'Purrple Cat',
+    license: 'CC BY 4.0',
+    src: './audio/lofi_cold_rainy.mp3',
+    source: 'https://opengameart.org/content/purrple-cat-up-all-night-lofi-album',
   },
   {
-    id: 'amber_hearth',
-    name: '琥珀壁炉 · 深夜微醺',
-    bpm: 66,
-    chords: [
-      [293.66, 349.23, 440.00, 523.25], // Dm7
-      [196.00, 246.94, 293.66, 349.23], // G7
-      [261.63, 329.63, 392.00, 493.88], // Cmaj7
-      [220.00, 277.18, 329.63, 392.00], // A7
-    ],
+    id: 'just_a_dream',
+    title: 'It Was Just a Dream',
+    artist: 'Purrple Cat',
+    license: 'CC BY 4.0',
+    src: './audio/lofi_just_a_dream.mp3',
+    source: 'https://opengameart.org/content/purrple-cat-up-all-night-lofi-album',
   },
   {
-    id: 'coast_tape',
-    name: '海岸黄昏 · 磁带漫游',
-    bpm: 76,
-    chords: [
-      [233.08, 293.66, 349.23, 440.00], // Bbmaj7
-      [196.00, 233.08, 293.66, 349.23], // Gm7
-      [261.63, 311.13, 392.00, 466.16], // Cm7
-      [174.61, 220.00, 261.63, 311.13], // F7
-    ],
+    id: 'friends_forever',
+    title: "I Thought We'd Be Friends Forever",
+    artist: 'Purrple Cat',
+    license: 'CC BY 4.0',
+    src: './audio/lofi_friends_forever.mp3',
+    source: 'https://opengameart.org/content/purrple-cat-up-all-night-lofi-album',
+  },
+  {
+    id: 'short_walk',
+    title: 'A Short Walk With You',
+    artist: 'Purrple Cat',
+    license: 'CC BY 4.0',
+    src: './audio/lofi_short_walk.mp3',
+    source: 'https://opengameart.org/content/purrple-cat-up-all-night-lofi-album',
   },
 ];
 
 export class NomadAudio {
   constructor() {
     this.ctx = null;
-    this.running = false;
+    this.running = false; // ambient beds on/off (top-bar 音景)
+    this.musicPlaying = false;
+    this.musicWanted = false;
     this.trackIndex = 0;
-    this.chordStep = 0;
-    this.timer = null;
-    this.volumes = { music: 0.65, vinyl: 0.38, rain: 0.55, engine: 0.30 };
+    this.loopOne = false;
+    this.loading = false;
+    this.loadError = false;
+    this.volumes = { music: 0.72, vinyl: 0.28, rain: 0.42, engine: 0.24 };
     this.gains = {};
     this.rainFilter = null;
+    this.listeners = new Set();
+
+    this.musicEl = document.createElement('audio');
+    this.musicEl.id = 'lofi-player';
+    this.musicEl.preload = 'metadata';
+    this.musicEl.playsInline = true;
+    this.musicEl.setAttribute('playsinline', '');
+    this.musicEl.src = TRACKS[0].src;
+    this.musicEl.volume = this.volumes.music;
+    this.musicEl.style.display = 'none';
+    document.body.appendChild(this.musicEl);
+
+    this.musicEl.addEventListener('loadstart', () => {
+      this.loading = true;
+      this.loadError = false;
+      this._emit();
+    });
+    this.musicEl.addEventListener('loadedmetadata', () => {
+      this.loading = false;
+      this._emit();
+    });
+    this.musicEl.addEventListener('canplay', () => {
+      this.loading = false;
+      this._emit();
+    });
+    this.musicEl.addEventListener('waiting', () => {
+      if (this.musicWanted) this.loading = true;
+      this._emit();
+    });
+    this.musicEl.addEventListener('playing', () => {
+      this.loading = false;
+      this.musicPlaying = true;
+      this._emit();
+    });
+    this.musicEl.addEventListener('pause', () => {
+      this.musicPlaying = false;
+      this._emit();
+    });
+    this.musicEl.addEventListener('timeupdate', () => this._emit());
+    this.musicEl.addEventListener('error', () => {
+      this.loading = false;
+      this.loadError = true;
+      this.musicPlaying = false;
+      this._emit();
+    });
+    this.musicEl.addEventListener('ended', () => {
+      if (this.loopOne) {
+        this.musicEl.currentTime = 0;
+        this._playMusicElement();
+      } else {
+        this.next(true);
+      }
+    });
+  }
+
+  onChange(fn) {
+    this.listeners.add(fn);
+  }
+
+  _emit() {
+    for (const fn of this.listeners) {
+      try { fn(this.snapshot()); } catch {}
+    }
+  }
+
+  snapshot() {
+    const t = TRACKS[this.trackIndex];
+    const dur = Number.isFinite(this.musicEl.duration) ? this.musicEl.duration : 0;
+    return {
+      index: this.trackIndex,
+      track: t,
+      playing: this.musicPlaying && !this.musicEl.paused,
+      wanted: this.musicWanted,
+      loading: this.loading,
+      error: this.loadError,
+      loopOne: this.loopOne,
+      currentTime: this.musicEl.currentTime || 0,
+      duration: dur,
+      ambientOn: this.running,
+    };
   }
 
   ensureCtx() {
@@ -76,10 +159,6 @@ export class NomadAudio {
     this.gains.master = ctx.createGain();
     this.gains.master.gain.value = 0.0001;
     this.gains.master.connect(ctx.destination);
-
-    this.gains.music = ctx.createGain();
-    this.gains.music.gain.value = this.volumes.music * 0.24;
-    this.gains.music.connect(this.gains.master);
 
     // Rain / snow noise bed
     const rainSrc = ctx.createBufferSource();
@@ -131,31 +210,109 @@ export class NomadAudio {
     engOsc2.start();
   }
 
-  toggle() {
+  _setAmbient(on) {
     this.ensureCtx();
-    this.running = !this.running;
+    this.running = on;
     const now = this.ctx.currentTime;
     this.gains.master.gain.cancelScheduledValues(now);
-    this.gains.master.gain.setTargetAtTime(this.running ? 1.0 : 0.0001, now, 0.18);
-    if (this.running) {
-      this._startLoop();
-    } else if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
+    this.gains.master.gain.setTargetAtTime(on ? 1.0 : 0.0001, now, 0.18);
+  }
+
+  // Top-bar / big button: start or stop the whole soundscape (music + ambience).
+  toggle() {
+    const turnOn = !(this.running || this.musicWanted);
+    this._setAmbient(turnOn);
+    if (turnOn) this.playMusic();
+    else this.pauseMusic();
+    this._emit();
+    return turnOn;
+  }
+
+  _playMusicElement() {
+    this.musicWanted = true;
+    this.musicEl.volume = this.volumes.music;
+    const p = this.musicEl.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        this.musicPlaying = true;
+        this.loading = false;
+        this._emit();
+      }).catch(() => {
+        // Autoplay rejection or interrupted load: keep UI calm, no console error.
+        this.musicPlaying = false;
+        this._emit();
+      });
     }
-    return this.running;
+  }
+
+  playMusic() {
+    this.ensureCtx();
+    if (!this.running) this._setAmbient(true);
+    if (this.musicEl.readyState < 1) this.loading = true;
+    this._playMusicElement();
+    this._emit();
+  }
+
+  pauseMusic() {
+    this.musicWanted = false;
+    this.musicEl.pause();
+    this.musicPlaying = false;
+    this._emit();
+  }
+
+  toggleMusic() {
+    if (this.musicWanted && !this.musicEl.paused) this.pauseMusic();
+    else this.playMusic();
+    return this.musicWanted;
+  }
+
+  _loadTrack(idx, autoplay) {
+    this.trackIndex = (idx + TRACKS.length) % TRACKS.length;
+    this.loading = true;
+    this.loadError = false;
+    this.musicEl.src = TRACKS[this.trackIndex].src;
+    this.musicEl.load();
+    if (autoplay) this._playMusicElement();
+    this._emit();
   }
 
   setTrack(idx) {
-    this.trackIndex = idx % TRACKS.length;
-    this.chordStep = 0;
-    if (this.running) this._startLoop();
+    const shouldPlay = this.musicWanted || this.running;
+    this._loadTrack(idx, shouldPlay || true);
+    if (!this.running) this._setAmbient(true);
+  }
+
+  next(fromEnded = false) {
+    const autoplay = fromEnded ? true : (this.musicWanted || true);
+    this._loadTrack(this.trackIndex + 1, autoplay);
+    if (!this.running) this._setAmbient(true);
+  }
+
+  prev() {
+    if (this.musicEl.currentTime > 3) {
+      this.musicEl.currentTime = 0;
+      if (!this.musicWanted) this.playMusic();
+      this._emit();
+      return;
+    }
+    this._loadTrack(this.trackIndex - 1, true);
+    if (!this.running) this._setAmbient(true);
+  }
+
+  toggleLoopMode() {
+    this.loopOne = !this.loopOne;
+    this._emit();
+    return this.loopOne;
   }
 
   setVolume(key, val01) {
     this.volumes[key] = val01;
+    if (key === 'music') {
+      this.musicEl.volume = Math.max(0, Math.min(1, val01));
+      return;
+    }
     if (!this.ctx || !this.gains[key]) return;
-    const scale = key === 'music' ? 0.24 : key === 'rain' ? 0.22 : key === 'vinyl' ? 0.16 : 0.12;
+    const scale = key === 'rain' ? 0.22 : key === 'vinyl' ? 0.16 : 0.12;
     this.gains[key].gain.setTargetAtTime(val01 * scale, this.ctx.currentTime, 0.08);
   }
 
@@ -165,40 +322,6 @@ export class NomadAudio {
     this.rainFilter.frequency.setTargetAtTime(freqMap[weather] || 900, this.ctx.currentTime, 0.35);
     const engScale = driveMode === 'cruise' ? 0.12 : 0.025;
     this.gains.engine.gain.setTargetAtTime(this.volumes.engine * engScale, this.ctx.currentTime, 0.35);
-  }
-
-  _startLoop() {
-    if (this.timer) clearInterval(this.timer);
-    const track = TRACKS[this.trackIndex];
-    const barMs = (60 / track.bpm) * 1000 * 4;
-    this._playChord(track.chords[this.chordStep % track.chords.length], barMs / 1000);
-    this.chordStep++;
-    this.timer = setInterval(() => {
-      if (!this.running) return;
-      const t = TRACKS[this.trackIndex];
-      this._playChord(t.chords[this.chordStep % t.chords.length], barMs / 1000);
-      this.chordStep++;
-    }, barMs);
-  }
-
-  _playChord(freqs, dur) {
-    if (!this.ctx || !this.running) return;
-    const now = this.ctx.currentTime;
-    freqs.forEach((f, i) => {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      const filt = this.ctx.createBiquadFilter();
-      osc.type = i === 0 ? 'triangle' : 'sine';
-      osc.frequency.value = f * (i === 0 ? 0.5 : 1);
-      filt.type = 'lowpass';
-      filt.frequency.value = 1200;
-      gain.gain.setValueAtTime(0.0001, now + i * 0.045);
-      gain.gain.exponentialRampToValueAtTime(0.22 / freqs.length, now + i * 0.045 + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.96);
-      osc.connect(filt).connect(gain).connect(this.gains.music);
-      osc.start(now + i * 0.045);
-      osc.stop(now + dur);
-    });
   }
 
   // Tactile SFX (always works on user click even if ambient music is off)

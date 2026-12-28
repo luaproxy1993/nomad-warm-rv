@@ -168,11 +168,27 @@
         <div class="tab-panel" id="panel-audio">
           <div class="card">
             <div class="card-head">
-              <span class="card-kicker">暖调电钢琴黑胶</span>
+              <span class="card-kicker">开源 Lofi 音乐</span>
               <span class="card-badge" id="audio-state-badge">未开启</span>
             </div>
+            <div class="now-playing" id="now-playing">
+              <div class="np-title" id="np-title">Cold &amp; Rainy</div>
+              <div class="np-meta" id="np-meta">Purrple Cat · CC BY 4.0</div>
+              <div class="np-progress">
+                <span id="np-time">0:00</span>
+                <div class="meter-track"><div class="meter-fill amber" id="np-bar" style="width:0%"></div></div>
+                <span id="np-dur">0:00</span>
+              </div>
+            </div>
+            <div class="transport" role="group" aria-label="Lofi 播放控制">
+              <button class="secondary-btn" id="btn-prev-track" type="button" aria-label="上一首">⏮</button>
+              <button class="primary-btn" id="btn-play-track" type="button">▶ 播放</button>
+              <button class="secondary-btn" id="btn-next-track" type="button" aria-label="下一首">⏭</button>
+              <button class="secondary-btn" id="btn-loop-mode" type="button" title="切换顺序连播 / 单曲循环">顺序连播</button>
+            </div>
             <div class="track-list" id="track-list"></div>
-            <button class="primary-btn full-w" id="btn-audio-toggle-big" type="button">开启温暖 Lofi 音景</button>
+            <p class="credit-line" id="music-credit">音乐：Purrple Cat《Up All Night》· CC BY 4.0 · <a href="https://purrplecat.itch.io" target="_blank" rel="noopener noreferrer">purrplecat.itch.io</a> · 来源 <a href="https://opengameart.org/content/purrple-cat-up-all-night-lofi-album" target="_blank" rel="noopener noreferrer">OpenGameArt</a>。环境音（黑胶 / 雨雪 / 引擎）仍可独立叠加。</p>
+            <button class="secondary-btn full-w" id="btn-audio-toggle-big" type="button">开启音乐 + 环境音</button>
           </div>
 
           <div class="card">
@@ -181,20 +197,20 @@
             </div>
             <div class="slider-list">
               <label class="slider-row">
-                <span>Lofi 乐曲</span>
-                <input type="range" id="vol-music" min="0" max="100" value="65" />
+                <span>Lofi 音乐</span>
+                <input type="range" id="vol-music" min="0" max="100" value="72" />
               </label>
               <label class="slider-row">
                 <span>黑胶底噪</span>
-                <input type="range" id="vol-vinyl" min="0" max="100" value="38" />
+                <input type="range" id="vol-vinyl" min="0" max="100" value="28" />
               </label>
               <label class="slider-row">
                 <span>窗外雨雪</span>
-                <input type="range" id="vol-rain" min="0" max="100" value="55" />
+                <input type="range" id="vol-rain" min="0" max="100" value="42" />
               </label>
               <label class="slider-row">
                 <span>轻引擎声</span>
-                <input type="range" id="vol-engine" min="0" max="100" value="30" />
+                <input type="range" id="vol-engine" min="0" max="100" value="24" />
               </label>
             </div>
           </div>
