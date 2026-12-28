@@ -1519,3 +1519,45 @@ body.pure .grad-top, body.pure .grad-bottom { opacity: 0; }
   .mini-title { max-width: 120px; }
   .primary-cta { padding: 0 14px; font-size: 13px; }
 }
+
+/* One-click cruise/camp mode pill inside top-left subtitle */
+.loc-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.drive-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  margin-left: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 166, 73, 0.45);
+  background: rgba(245, 166, 73, 0.16);
+  color: #ffd599;
+  font-size: 11px;
+  line-height: 1.5;
+  font-family: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.drive-pill:hover {
+  background: rgba(245, 166, 73, 0.28);
+  border-color: rgba(245, 166, 73, 0.78);
+}
+.drive-pill:active {
+  transform: scale(0.96);
+}
+.drive-pill.is-camp {
+  border-color: rgba(146, 206, 158, 0.5);
+  background: rgba(102, 168, 120, 0.22);
+  color: #d0f0d6;
+}
+.drive-pill.is-camp:hover {
+  background: rgba(102, 168, 120, 0.34);
+  border-color: rgba(146, 206, 158, 0.82);
+}

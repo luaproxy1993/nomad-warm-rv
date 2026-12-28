@@ -17,8 +17,9 @@ const SCENES = [
     short: '驾驶室',
     desc: '全景挡风窗 · 暖琥珀中控',
     story: '雨夜松林在宽大前挡外缓缓流过，钛灰与黄铜中控亮着柔和琥珀微光，杯架里的热饮正冒着白气。',
-    video: './videos/rv01_cockpit.mp4',
-    poster: './assets/scenes/rv01_cockpit.png',
+    campStory: '房车已稳稳停靠在雨夜松林营地空地上，挡风窗外松影静谧、低矮营灯微亮，车内暖饮正冒着白气。',
+    videos: { cruise: './videos/rv01_cockpit_cruise.mp4', camp: './videos/rv01_cockpit_camp.mp4' },
+    posters: { cruise: './assets/scenes/rv01_cockpit.png', camp: './assets/scenes/rv01_cockpit_camp.png' },
     hotspots: [
       { x: 44, y: 58, label: '中控路线与天气', closeup: 'cockpit' },
       { x: 32, y: 26, label: '车外路段氛围', closeup: 'cockpit' },
@@ -32,8 +33,8 @@ const SCENES = [
     short: '小厨房',
     desc: '一尘不染 · 自热料理台',
     story: '收拾得干干净净的胡桃木小厨房，彩色自热餐盒码得整整齐齐，恒温烧水壶正在琥珀加热环上轻轻吐雾。',
-    video: './videos/rv02_kitchen.mp4',
-    poster: './assets/scenes/rv02_kitchen.png',
+    videos: { cruise: './videos/rv02_kitchen_cruise.mp4', camp: './videos/rv02_kitchen_camp.mp4' },
+    posters: { cruise: './assets/scenes/rv02_kitchen.png', camp: './assets/scenes/rv02_kitchen.png' },
     hotspots: [
       { x: 35, y: 64, label: '自热食品冲泡', closeup: 'selfheat' },
       { x: 67, y: 63, label: '恒温烧水加热', closeup: 'selfheat' },
@@ -47,8 +48,8 @@ const SCENES = [
     short: '工作台',
     desc: '移动书房 · 黄铜咖啡机',
     story: '两块发着柔和暖光的极简屏幕静静运行着路线与日记，手边黄铜咖啡机随时能萃出一杯焦糖拿铁。',
-    video: './videos/rv03_desk.mp4',
-    poster: './assets/scenes/rv03_desk.png',
+    videos: { cruise: './videos/rv03_desk_cruise.mp4', camp: './videos/rv03_desk_camp.mp4' },
+    posters: { cruise: './assets/scenes/rv03_desk.png', camp: './assets/scenes/rv03_desk.png' },
     hotspots: [
       { x: 54, y: 44, label: '双屏终端 · 日记与委托', closeup: 'terminal' },
       { x: 81, y: 57, label: '咖啡机萃取特写', closeup: 'coffee' },
@@ -62,8 +63,8 @@ const SCENES = [
     short: '卧室',
     desc: '金色灯珠串 · 熟睡橘猫',
     story: '顶棚垂着一圈暖金色灯珠串，粗针织毛毯与毛绒玩具中间，一只橘猫正蜷成毛球发出细微的呼噜声。',
-    video: './videos/rv04_bedroom.mp4',
-    poster: './assets/scenes/rv04_bedroom.png',
+    videos: { cruise: './videos/rv04_bedroom_cruise.mp4', camp: './videos/rv04_bedroom_camp.mp4' },
+    posters: { cruise: './assets/scenes/rv04_bedroom.png', camp: './assets/scenes/rv04_bedroom.png' },
     hotspots: [
       { x: 53, y: 63, label: '近景撸猫', closeup: 'cat' },
       { x: 34, y: 15, label: '调节灯珠串', closeup: 'cat' },
@@ -77,8 +78,8 @@ const SCENES = [
     short: '淋浴间',
     desc: '夜雨天窗 · 绿植与雾气镜',
     story: '头顶天窗外细雨轻敲松枝，垂挂的绿萝在鼠尾草绿砖墙间舒展，花洒散出温润的薄雾。',
-    video: './videos/rv05_shower.mp4',
-    poster: './assets/scenes/rv05_shower.png',
+    videos: { cruise: './videos/rv05_shower_cruise.mp4', camp: './videos/rv05_shower_camp.mp4' },
+    posters: { cruise: './assets/scenes/rv05_shower.png', camp: './assets/scenes/rv05_shower.png' },
     hotspots: [
       { x: 33, y: 64, label: '雾气镜面涂鸦', closeup: 'mirror' },
       { x: 49, y: 19, label: '天窗听雨', closeup: 'mirror' },
@@ -92,8 +93,8 @@ const SCENES = [
     short: '收纳仓',
     desc: '燃料监控 · 无人机调度',
     story: '暖琥珀灯带照亮模块化补给箱，墙面图形仪表实时汇报燃料液位、净水循环与送货无人机航线。',
-    video: './videos/rv06_storage.mp4',
-    poster: './assets/scenes/rv06_storage.png',
+    videos: { cruise: './videos/rv06_storage_cruise.mp4', camp: './videos/rv06_storage_camp.mp4' },
+    posters: { cruise: './assets/scenes/rv06_storage.png', camp: './assets/scenes/rv06_storage.png' },
     hotspots: [
       { x: 24, y: 45, label: '能源与无人机补给', closeup: 'drone' },
       { x: 67, y: 75, label: '清点补给箱', action: 'openStatusTab' },
@@ -107,8 +108,8 @@ const SCENES = [
     short: '回收玄关',
     desc: '气密舱门 · 投递拆箱坞',
     story: '温暖车厢与外界夜雨的缓冲带，冲锋衣与户外靴整齐收好，投递舱里闪着暖灯等待拆箱。',
-    video: './videos/rv07_airlock.mp4',
-    poster: './assets/scenes/rv07_airlock.png',
+    videos: { cruise: './videos/rv07_airlock_cruise.mp4', camp: './videos/rv07_airlock_camp.mp4' },
+    posters: { cruise: './assets/scenes/rv07_airlock.png', camp: './assets/scenes/rv07_airlock.png' },
     hotspots: [
       { x: 75, y: 64, label: '无人机投递舱拆箱', closeup: 'drone' },
       { x: 47, y: 56, label: '烘干冲锋衣与靴子', action: 'dryJacket' },
@@ -122,8 +123,8 @@ const SCENES = [
     short: '观景卡座',
     desc: '防雾落地窗 · 黑胶小音箱',
     story: '车尾环绕式落地窗外是雨雾松林山谷与远方海岸灯火，胡桃木桌上的暖台灯与复古小音箱正适合发呆。',
-    video: './videos/rv08_lounge.mp4',
-    poster: './assets/scenes/rv08_lounge.png',
+    videos: { cruise: './videos/rv08_lounge_cruise.mp4', camp: './videos/rv08_lounge_camp.mp4' },
+    posters: { cruise: './assets/scenes/rv08_lounge.png', camp: './assets/scenes/rv08_lounge.png' },
     hotspots: [
       { x: 56, y: 56, label: '调节 Lofi 黑胶音景', action: 'openAudioTab' },
       { x: 38, y: 32, label: '切换窗外路段风景', closeup: 'cockpit' },
@@ -287,20 +288,29 @@ function rememberPan() {
   saveState();
 }
 
-// ---------- Stage Video Crossfade ----------
-function switchScene(index, silent = false) {
-  const nextIdx = (index + SCENES.length) % SCENES.length;
-  state.sceneIndex = nextIdx;
-  saveState();
+// ---------- Stage Video Crossfade (Dual Mode: cruise / camp) ----------
+function getModeKey() {
+  return state.driveMode === 'camp' ? 'camp' : 'cruise';
+}
 
-  const scene = SCENES[nextIdx];
+function getSceneVideo(scene) {
+  const mode = getModeKey();
+  return (scene.videos && scene.videos[mode]) || scene.video;
+}
+
+function getScenePoster(scene) {
+  const mode = getModeKey();
+  return (scene.posters && scene.posters[mode]) || scene.poster;
+}
+
+function crossfadeStageVideo(scene) {
   const vidA = document.getElementById('video-a');
   const vidB = document.getElementById('video-b');
   const incoming = activeVideoSlot === 'a' ? vidB : vidA;
   const outgoing = activeVideoSlot === 'a' ? vidA : vidB;
 
-  incoming.poster = scene.poster;
-  incoming.src = scene.video;
+  incoming.poster = getScenePoster(scene);
+  incoming.src = getSceneVideo(scene);
   incoming.load();
   const playPromise = incoming.play();
   if (playPromise) playPromise.catch(() => {});
@@ -308,6 +318,36 @@ function switchScene(index, silent = false) {
   incoming.classList.add('active');
   outgoing.classList.remove('active');
   activeVideoSlot = activeVideoSlot === 'a' ? 'b' : 'a';
+}
+
+function setDriveMode(mode, silent = false) {
+  const nextMode = mode === 'camp' ? 'camp' : 'cruise';
+  const changed = state.driveMode !== nextMode;
+  state.driveMode = nextMode;
+  saveState();
+  if (!silent) audio.playSwitchClick();
+  if (changed) {
+    crossfadeStageVideo(SCENES[state.sceneIndex]);
+  }
+  renderSceneUI();
+  renderStatusUI();
+  if (activeCloseup === 'cockpit') renderCloseup('cockpit');
+  if (!silent) {
+    showToast(
+      nextMode === 'camp'
+        ? '⛺ 已靠边停稳扎营 · 全舱切换至静谧松林营地模式'
+        : '🛣️ 重新启程巡航 · 全舱窗景恢复夜间行车流动'
+    );
+  }
+}
+
+function switchScene(index, silent = false) {
+  const nextIdx = (index + SCENES.length) % SCENES.length;
+  state.sceneIndex = nextIdx;
+  saveState();
+
+  const scene = SCENES[nextIdx];
+  crossfadeStageVideo(scene);
 
   if (!silent) audio.playSwitchClick();
   renderSceneUI();
@@ -319,7 +359,7 @@ function renderSceneUI() {
   document.getElementById('scene-title').textContent = scene.name;
   document.getElementById('scene-desc').textContent = scene.desc;
   document.getElementById('drawer-scene-tag').textContent = `${scene.num} / 08`;
-  document.getElementById('drawer-scene-story').textContent = scene.story;
+  document.getElementById('drawer-scene-story').textContent = (state.driveMode === 'camp' && scene.campStory) ? scene.campStory : scene.story;
 
   // Tint
   const tint = document.getElementById('stage-tint');
@@ -389,7 +429,10 @@ function renderSceneUI() {
 
 function renderStatusUI() {
   const w = WEATHERS.find((x) => x.id === state.weather) || WEATHERS[0];
-  document.getElementById('chip-drive').textContent = state.driveMode === 'cruise' ? '自动巡航' : '靠边扎营';
+  const chipDrive = document.getElementById('chip-drive');
+  chipDrive.textContent = state.driveMode === 'cruise' ? '巡航中' : '已扎营';
+  chipDrive.classList.toggle('is-camp', state.driveMode === 'camp');
+  chipDrive.setAttribute('aria-pressed', String(state.driveMode === 'camp'));
   document.getElementById('chip-weather').textContent = w.label;
   document.getElementById('chip-fuel').textContent = `能源 ${state.fuel}%`;
   document.getElementById('chip-credits').textContent = `${state.credits} CR`;
@@ -407,7 +450,7 @@ function renderStatusUI() {
   document.getElementById('val-fuel').textContent = state.fuel + '%';
   document.getElementById('meter-water').style.width = state.water + '%';
   document.getElementById('val-water').textContent = state.water + '%';
-  document.getElementById('status-mode-badge').textContent = state.driveMode === 'cruise' ? '巡航模式' : '营地扎营';
+  document.getElementById('status-mode-badge').textContent = state.driveMode === 'cruise' ? '巡航耗能中' : '营地休整 · 太阳能微充';
   document.getElementById('status-credits-badge').textContent = `${state.credits} CR`;
 
   const invGrid = document.getElementById('inv-grid');
@@ -816,18 +859,8 @@ function renderCloseup(id) {
         <p class="muted-text" id="weather-desc">${(WEATHERS.find((w) => w.id === state.weather) || WEATHERS[0]).desc}</p>
       </div>
     `;
-    body.querySelector('#btn-mode-cruise').addEventListener('click', () => {
-      state.driveMode = 'cruise';
-      audio.playSwitchClick();
-      saveState(); renderStatusUI(); renderCloseup('cockpit');
-      showToast('已切换至自动驾驶巡航模式。');
-    });
-    body.querySelector('#btn-mode-camp').addEventListener('click', () => {
-      state.driveMode = 'camp';
-      audio.playSwitchClick();
-      saveState(); renderStatusUI(); renderCloseup('cockpit');
-      showToast('房车已靠边停稳扎营，引擎切入静音休眠。');
-    });
+    body.querySelector('#btn-mode-cruise').addEventListener('click', () => setDriveMode('cruise'));
+    body.querySelector('#btn-mode-camp').addEventListener('click', () => setDriveMode('camp'));
     body.querySelector('#btn-wipers').addEventListener('click', () => {
       state.wipersOn = !state.wipersOn;
       audio.playSwitchClick();
@@ -1062,8 +1095,19 @@ function renderCloseup(id) {
   }
 }
 
-// ---------- Global Drone Ticker ----------
+// ---------- Global Drone & Energy Ticker ----------
+let energyTick = 0;
 setInterval(() => {
+  energyTick += 1;
+  if (state.driveMode === 'cruise' && energyTick % 45 === 0 && state.fuel > 5) {
+    state.fuel = clamp(state.fuel - 1, 5, 100);
+    saveState();
+    renderStatusUI();
+  } else if (state.driveMode === 'camp' && energyTick % 60 === 0 && state.fuel < 100) {
+    state.fuel = clamp(state.fuel + 1, 0, 100);
+    saveState();
+    renderStatusUI();
+  }
   if (state.drone.status === 'enroute') {
     state.drone.eta = Math.max(0, state.drone.eta - 1);
     if (state.drone.eta === 0) {
@@ -1120,8 +1164,10 @@ function init() {
   });
 
   // Topbar & Stage Controls
-  document.getElementById('btn-prev').addEventListener('click', () => switchScene(state.sceneIndex - 1));
-  document.getElementById('btn-next').addEventListener('click', () => switchScene(state.sceneIndex + 1));
+  const chipDriveBtn = document.getElementById('chip-drive');
+  if (chipDriveBtn) {
+    chipDriveBtn.addEventListener('click', () => setDriveMode(state.driveMode === 'cruise' ? 'camp' : 'cruise'));
+  }
   document.getElementById('btn-hotspots').addEventListener('click', () => {
     state.pureMode = !state.pureMode;
     state.showHotspots = !state.pureMode;
@@ -1200,8 +1246,6 @@ function init() {
   });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && activeCloseup) closeCloseup();
-    if (!activeCloseup && e.key === 'ArrowRight') switchScene(state.sceneIndex + 1);
-    if (!activeCloseup && e.key === 'ArrowLeft') switchScene(state.sceneIndex - 1);
   });
 
   wireImmersiveUI();
@@ -1347,20 +1391,10 @@ function wireImmersiveUI() {
     suppressClick = true;
     setTimeout(() => { suppressClick = false; }, 0);
     const L = panLimit();
-    const totalDx = (e && e.clientX !== undefined ? e.clientX : d.lastX) - d.startX;
-    if (L <= 0) {
-      if (Math.abs(totalDx) > 48) switchScene(totalDx < 0 ? state.sceneIndex + 1 : state.sceneIndex - 1);
-      return;
-    }
-    // At an edge, keep dragging outward to change room
-    if (d.overscroll < -70 && panView.x <= -L + 0.5) {
-      switchScene(state.sceneIndex + 1);
-      return;
-    }
-    if (d.overscroll > 70 && panView.x >= -0.5) {
-      switchScene(state.sceneIndex - 1);
-      return;
-    }
+    if (L <= 0) return;
+    // Clamp strictly within current room; room switching is only via bottom buttons or menu
+    panView.x = Math.min(0, Math.max(-L, panView.x));
+    applyPanTransform();
     state.panHintSeen = true;
     const hint = document.getElementById('pan-hint');
     if (hint) hint.classList.add('hidden');

@@ -38,7 +38,8 @@ export const TRACKS = [
 export class NomadAudio {
   constructor() {
     this.ctx = null;
-    this.running = false; // ambient beds on/off (top-bar 音景)
+    this.running = false;
+    this.driveMode = 'cruise'; // ambient beds on/off (top-bar 音景)
     this.musicPlaying = false;
     this.musicWanted = false;
     this.trackIndex = 0;
@@ -312,16 +313,17 @@ export class NomadAudio {
       return;
     }
     if (!this.ctx || !this.gains[key]) return;
-    const scale = key === 'rain' ? 0.22 : key === 'vinyl' ? 0.16 : 0.12;
-    this.gains[key].gain.setTargetAtTime(val01 * scale, this.ctx.currentTime, 0.08);
+    const scale = key === 'rain' ? 0.22 : key === 'vinyl' ? 0.16 : (this.driveMode === 'camp' ? 0 : 0.12);
+    this.gains[key].gain.setTargetAtTime(Math.max(0.0001, val01 * scale), this.ctx.currentTime, 0.08);
   }
 
   setWeatherProfile(weather, driveMode) {
+    this.driveMode = driveMode === 'camp' ? 'camp' : 'cruise';
     if (!this.ctx || !this.rainFilter) return;
     const freqMap = { rain_pine: 980, snow_pass: 540, coast_dusk: 720, aurora_camp: 420 };
     this.rainFilter.frequency.setTargetAtTime(freqMap[weather] || 900, this.ctx.currentTime, 0.35);
-    const engScale = driveMode === 'cruise' ? 0.12 : 0.025;
-    this.gains.engine.gain.setTargetAtTime(this.volumes.engine * engScale, this.ctx.currentTime, 0.35);
+    const targetEng = this.driveMode === 'cruise' ? Math.max(0.0001, this.volumes.engine * 0.12) : 0.0001;
+    this.gains.engine.gain.setTargetAtTime(targetEng, this.ctx.currentTime, 0.45);
   }
 
   // Tactile SFX (always works on user click even if ambient music is off)

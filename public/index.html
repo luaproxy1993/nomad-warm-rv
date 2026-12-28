@@ -19,11 +19,7 @@
     <div class="stage-vignette"></div>
     <div class="grad-top" aria-hidden="true"></div>
     <div class="grad-bottom" aria-hidden="true"></div>
-
-    <button class="stage-nav prev" id="btn-prev" type="button" aria-label="上一个舱室">‹</button>
-    <button class="stage-nav next" id="btn-next" type="button" aria-label="下一个舱室">›</button>
-
-    <div class="stage-toast" id="stage-toast" role="status" aria-live="polite"></div>
+<div class="stage-toast" id="stage-toast" role="status" aria-live="polite"></div>
     <div class="pan-hint hidden" id="pan-hint">左右拖动可环视车内</div>
   </div>
 
@@ -36,7 +32,7 @@
         <span class="loc-dot">·</span>
         <span id="chip-fuel">能源 84%</span>
         <span class="loc-dot">·</span>
-        <span id="chip-drive">巡航中</span>
+        <button class="drive-pill" id="chip-drive" type="button" title="点击切换自动驾驶巡航 / 靠边安营扎寨">巡航中</button>
         <span class="scene-desc hidden" id="scene-desc"></span>
       </p>
     </div>
