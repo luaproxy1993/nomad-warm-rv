@@ -1081,3 +1081,441 @@ html, body {
   color: var(--text-dim);
   margin-top: 1px;
 }
+
+
+/* ==========================================================
+   v2 · Fullscreen immersive stage + restrained floating HUD
+   ========================================================== */
+html, body.immersive {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0d0a08;
+}
+
+body.immersive .stage-frame {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  z-index: 1;
+}
+body.immersive .stage-frame.is-dragging { cursor: grabbing; }
+
+.pan-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+body.immersive .stage-video {
+  object-fit: cover;
+}
+
+.grad-top {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 9, 6, 0.46) 0%, rgba(14, 9, 6, 0.18) 45%, rgba(14, 9, 6, 0) 100%);
+  z-index: 3;
+}
+.grad-bottom {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 20%;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(12, 8, 5, 0.58) 0%, rgba(12, 8, 5, 0.26) 50%, rgba(12, 8, 5, 0) 100%);
+  z-index: 3;
+}
+body.immersive .stage-vignette {
+  z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 70%, rgba(10, 7, 5, 0.28) 100%);
+}
+
+/* Top HUD */
+.hud-top {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) 16px 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.loc {
+  pointer-events: none;
+  padding-top: 4px;
+  min-width: 0;
+}
+.loc-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff4e2;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+}
+.loc-title #scene-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #ffd08a;
+  margin-right: 2px;
+}
+.loc-sep { margin: 0 6px 0 4px; color: rgba(255, 220, 170, 0.7); }
+.loc-sub {
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: rgba(243, 228, 207, 0.78);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.loc-dot { margin: 0 4px; opacity: 0.6; }
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.round-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 222, 176, 0.22);
+  background: rgba(18, 13, 9, 0.38);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(255, 240, 220, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.3s ease;
+}
+.round-btn:hover { background: rgba(30, 21, 14, 0.6); border-color: rgba(255, 214, 150, 0.5); }
+.round-btn.active { color: #ffd89a; }
+#btn-hotspots:not(.active) { color: rgba(255, 240, 220, 0.55); }
+#btn-audio.is-playing {
+  border-color: rgba(245, 166, 73, 0.75);
+  box-shadow: 0 0 0 3px rgba(245, 166, 73, 0.16), 0 0 16px rgba(245, 166, 73, 0.28);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(245, 166, 73, 0.12), 0 0 12px rgba(245, 166, 73, 0.2); }
+  50% { box-shadow: 0 0 0 5px rgba(245, 166, 73, 0.24), 0 0 20px rgba(245, 166, 73, 0.38); }
+}
+.chip-drone {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 166, 73, 0.8);
+  background: rgba(245, 166, 73, 0.28);
+  color: #fff3da;
+  font-size: 18px;
+  cursor: pointer;
+  animation: pulseSoft 1.8s infinite;
+}
+
+/* Bottom HUD */
+.hud-bottom {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px max(12px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+body.immersive .scene-strip {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+body.immersive .scene-strip::-webkit-scrollbar { display: none; }
+body.immersive .scene-btn {
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(18, 13, 9, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 222, 176, 0.16);
+  color: rgba(243, 228, 207, 0.78);
+}
+body.immersive .scene-btn.active {
+  background: rgba(245, 166, 73, 0.26);
+  border-color: rgba(255, 206, 130, 0.8);
+  color: #fff5e3;
+  box-shadow: none;
+}
+body.immersive .scene-btn-name { width: auto; font-size: 12px; font-weight: 500; }
+
+.bottom-row {
+  pointer-events: none;
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mini-player {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 6px 0 4px;
+  border-radius: 999px;
+  background: rgba(18, 13, 9, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 222, 176, 0.18);
+  max-width: 60%;
+}
+.mini-play, .mini-next {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #ffe2b3;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mini-title {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 244, 228, 0.92);
+  font-size: 12.5px;
+  cursor: pointer;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+.primary-cta {
+  pointer-events: auto;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 150, 0.85);
+  background: linear-gradient(180deg, rgba(243, 166, 75, 0.95), rgba(207, 126, 41, 0.95));
+  color: #1c1209;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+/* Side arrows: very light */
+body.immersive .stage-nav {
+  z-index: 6;
+  width: 40px;
+  height: 64px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 232, 200, 0.55);
+  font-size: 34px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+body.immersive .stage-nav:hover { background: transparent; color: rgba(255, 232, 200, 0.95); }
+body.immersive .stage-nav.prev { left: 4px; }
+body.immersive .stage-nav.next { right: 4px; }
+
+body.immersive .stage-toast { z-index: 8; top: 76px; }
+
+.pan-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  z-index: 7;
+  font-size: 11px;
+  color: rgba(255, 240, 220, 0.8);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 11, 8, 0.4);
+  pointer-events: none;
+}
+
+/* Hotspots: subtle dots, label only on hover/focus */
+body.immersive .hotspots-layer { z-index: 4; }
+body.immersive .hotspot {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.immersive .hotspot:hover {
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border-color: transparent;
+}
+body.immersive .hotspot-orb {
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 196, 110, 0.92);
+  box-shadow: 0 0 0 5px rgba(245, 166, 73, 0.18), 0 0 14px rgba(245, 166, 73, 0.55);
+}
+body.immersive .hotspot.closeup-pin .hotspot-orb {
+  width: 13px;
+  height: 13px;
+}
+body.immersive .hotspot .hotspot-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 6px);
+  transform: translateX(-50%) translateY(4px);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(18, 12, 8, 0.72);
+  border: 1px solid rgba(255, 214, 150, 0.35);
+  color: #fff2dc;
+  font-size: 11.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+@media (hover: hover) {
+  body.immersive .hotspot:hover .hotspot-label,
+  body.immersive .hotspot:focus-visible .hotspot-label {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Pure mode: hide HUD, keep only the sparkle toggle */
+body.pure .hud-bottom,
+body.pure .loc,
+body.pure .stage-nav,
+body.pure #btn-audio,
+body.pure #btn-menu,
+body.pure #chip-drone-alert {
+  opacity: 0;
+  pointer-events: none;
+}
+body.pure .hud-actions { pointer-events: none; }
+body.pure #btn-hotspots { pointer-events: auto; opacity: 0.55; }
+body.pure .grad-top, body.pure .grad-bottom { opacity: 0; }
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(8, 5, 4, 0.28);
+}
+.sheet {
+  position: fixed;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(36, 27, 20, 0.94), rgba(20, 15, 11, 0.96));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(219, 171, 107, 0.32);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+}
+.sheet.hidden, .sheet-backdrop.hidden { display: none !important; }
+@media (min-width: 721px) {
+  .sheet {
+    top: 72px;
+    right: 16px;
+    bottom: 16px;
+    width: 360px;
+    border-radius: 18px;
+  }
+}
+@media (max-width: 720px) {
+  .sheet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 78dvh;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 12px 8px;
+}
+.sheet-head .drawer-tabs { flex: 1; }
+.sheet-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff1da;
+  padding-left: 4px;
+}
+.sheet-body {
+  overflow-y: auto;
+  padding: 4px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.room-grid .scene-btn {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 720px) {
+  .hud-top { padding-left: 14px; padding-right: 12px; }
+  .loc-title { font-size: 15px; }
+  body.immersive .stage-nav { display: none; }
+  .mini-title { max-width: 120px; }
+  .primary-cta { padding: 0 14px; font-size: 13px; }
+}

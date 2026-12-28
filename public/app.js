@@ -155,6 +155,8 @@ const DEFAULT_STATE = {
   water: 96,
   credits: 180,
   showHotspots: true,
+  pureMode: false,
+  pan: {},
   inventory: {
     selfheat: 5,
     coffeeBeans: 6,
@@ -227,6 +229,64 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+function nextIdxSafe() { return state.sceneIndex; }
+
+const PRIMARY_CLOSEUP = {
+  rv01_cockpit: { id: 'cockpit', label: '中控换景' },
+  rv02_kitchen: { id: 'selfheat', label: '自热食品' },
+  rv03_desk: { id: 'coffee', label: '意式咖啡' },
+  rv04_bedroom: { id: 'cat', label: '近景撸猫' },
+  rv05_shower: { id: 'mirror', label: '雾气镜涂鸦' },
+  rv06_storage: { id: 'drone', label: '无人机补给' },
+  rv07_airlock: { id: 'drone', label: '无人机补给' },
+  rv08_lounge: { id: 'cockpit', label: '切换窗外风景' },
+};
+
+// ---------- Pan canvas (drag to look around) ----------
+const panView = { x: 0, canvasW: 0, stageW: 0, stageH: 0 };
+
+function panLimit() {
+  return Math.max(0, panView.canvasW - panView.stageW);
+}
+
+function applyPanTransform() {
+  const canvas = document.getElementById('pan-canvas');
+  if (canvas) canvas.style.transform = `translate3d(${panView.x.toFixed(2)}px, 0, 0)`;
+}
+
+function layoutPanCanvas(restore) {
+  const stage = document.getElementById('stage-frame');
+  const canvas = document.getElementById('pan-canvas');
+  if (!stage || !canvas) return;
+  const W = stage.clientWidth;
+  const H = stage.clientHeight;
+  const cw = Math.max(W, Math.round((H * 16) / 9));
+  panView.stageW = W;
+  panView.stageH = H;
+  panView.canvasW = cw;
+  canvas.style.width = cw + 'px';
+  canvas.style.height = H + 'px';
+  const L = panLimit();
+  const scene = SCENES[state.sceneIndex];
+  if (restore) {
+    const saved = state.pan && typeof state.pan[scene.id] === 'number' ? state.pan[scene.id] : 0.5;
+    panView.x = L > 0 ? -saved * L : 0;
+  }
+  panView.x = Math.min(0, Math.max(-L, panView.x));
+  applyPanTransform();
+  const hint = document.getElementById('pan-hint');
+  if (hint) hint.classList.toggle('hidden', !(L > 40 && window.innerWidth <= 720 && !state.panHintSeen));
+}
+
+function rememberPan() {
+  const L = panLimit();
+  if (L <= 0) return;
+  const scene = SCENES[state.sceneIndex];
+  state.pan = state.pan || {};
+  state.pan[scene.id] = Math.min(1, Math.max(0, -panView.x / L));
+  saveState();
+}
+
 // ---------- Stage Video Crossfade ----------
 function switchScene(index, silent = false) {
   const nextIdx = (index + SCENES.length) % SCENES.length;
@@ -275,7 +335,9 @@ function renderSceneUI() {
     btn.className = 'hotspot' + (h.closeup ? ' closeup-pin' : '');
     btn.style.left = h.x + '%';
     btn.style.top = h.y + '%';
-    btn.innerHTML = `<span class="hotspot-orb"></span><span>${h.label}</span>`;
+    btn.innerHTML = `<span class="hotspot-orb"></span><span class="hotspot-label">${h.label}</span>`;
+    btn.setAttribute('aria-label', h.label);
+    btn.title = h.label;
     btn.addEventListener('click', () => {
       if (h.closeup) openCloseup(h.closeup);
       else runQuickAction(h.action);
@@ -283,10 +345,24 @@ function renderSceneUI() {
     layer.appendChild(btn);
   });
 
+  // Primary close-up CTA for this room
+  const primary = PRIMARY_CLOSEUP[scene.id];
+  const cta = document.getElementById('btn-primary-closeup');
+  if (cta && primary) cta.textContent = primary.label;
+
+  // Pure mode + per-room pan restore
+  document.body.classList.toggle('pure', !!state.pureMode);
+  layoutPanCanvas(true);
+
   // Scene Strip active state
-  document.querySelectorAll('.scene-btn').forEach((btn, idx) => {
+  document.querySelectorAll('#scene-strip .scene-btn, #room-grid .scene-btn').forEach((btn) => {
+    const idx = Array.prototype.indexOf.call(btn.parentElement.children, btn);
     btn.classList.toggle('active', idx === state.sceneIndex);
   });
+  const activePill = document.querySelector('#scene-strip .scene-btn.active');
+  if (activePill && activePill.scrollIntoView) {
+    activePill.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
 
   // Drawer quick actions for this scene
   const qa = document.getElementById('drawer-scene-actions');
@@ -417,7 +493,7 @@ function selectTab(tabName) {
     b.classList.toggle('active', active);
     b.setAttribute('aria-selected', String(active));
   });
-  document.querySelectorAll('.tab-panel').forEach((p) => {
+  document.querySelectorAll('#menu-sheet .tab-panel').forEach((p) => {
     p.classList.toggle('active', p.id === `panel-${tabName}`);
   });
 }
@@ -1047,7 +1123,8 @@ function init() {
   document.getElementById('btn-prev').addEventListener('click', () => switchScene(state.sceneIndex - 1));
   document.getElementById('btn-next').addEventListener('click', () => switchScene(state.sceneIndex + 1));
   document.getElementById('btn-hotspots').addEventListener('click', () => {
-    state.showHotspots = !state.showHotspots;
+    state.pureMode = !state.pureMode;
+    state.showHotspots = !state.pureMode;
     saveState();
     renderSceneUI();
     renderStatusUI();
@@ -1127,18 +1204,7 @@ function init() {
     if (!activeCloseup && e.key === 'ArrowLeft') switchScene(state.sceneIndex - 1);
   });
 
-  // Mobile Swipe Left/Right on Stage
-  let touchX = null;
-  const stage = document.getElementById('stage-frame');
-  stage.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-  stage.addEventListener('touchend', (e) => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    touchX = null;
-    if (Math.abs(dx) > 48) {
-      switchScene(dx < 0 ? state.sceneIndex + 1 : state.sceneIndex - 1);
-    }
-  }, { passive: true });
+  wireImmersiveUI();
 
   // Initial Load
   switchScene(state.sceneIndex, true);
@@ -1146,3 +1212,168 @@ function init() {
 }
 
 init();
+
+
+// ---------- Immersive HUD, sheets, drag-to-pan ----------
+let openSheetId = null;
+
+function openSheet(id) {
+  closeSheets();
+  const sheet = document.getElementById(id);
+  if (!sheet) return;
+  sheet.classList.remove('hidden');
+  document.getElementById('sheet-backdrop').classList.remove('hidden');
+  openSheetId = id;
+}
+
+function closeSheets() {
+  ['menu-sheet', 'audio-sheet'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  const bd = document.getElementById('sheet-backdrop');
+  if (bd) bd.classList.add('hidden');
+  openSheetId = null;
+}
+
+function wireImmersiveUI() {
+  // Room overview inside menu
+  const roomGrid = document.getElementById('room-grid');
+  if (roomGrid) {
+    SCENES.forEach((s, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'scene-btn';
+      b.innerHTML = `<span class="scene-btn-idx">${s.num}</span><span class="scene-btn-name">${s.short}</span>`;
+      b.addEventListener('click', () => { switchScene(idx); closeSheets(); });
+      roomGrid.appendChild(b);
+    });
+  }
+
+  // 🎵 opens the audio sheet (playback itself is controlled inside / mini player)
+  const audioBtn = document.getElementById('btn-audio');
+  audioBtn.replaceWith(audioBtn.cloneNode(true));
+  document.getElementById('btn-audio').addEventListener('click', () => {
+    if (openSheetId === 'audio-sheet') closeSheets();
+    else openSheet('audio-sheet');
+  });
+  document.getElementById('btn-menu').addEventListener('click', () => {
+    if (openSheetId === 'menu-sheet') closeSheets();
+    else openSheet('menu-sheet');
+  });
+  document.getElementById('btn-close-menu').addEventListener('click', closeSheets);
+  document.getElementById('btn-close-audio').addEventListener('click', closeSheets);
+  document.getElementById('sheet-backdrop').addEventListener('click', closeSheets);
+
+  // Mini player
+  document.getElementById('btn-mini-play').addEventListener('click', () => {
+    audio.toggleMusic();
+    audio.setWeatherProfile(state.weather, state.driveMode);
+  });
+  document.getElementById('btn-mini-next').addEventListener('click', () => audio.next());
+  document.getElementById('btn-mini-open').addEventListener('click', () => openSheet('audio-sheet'));
+  audio.onChange((snap) => {
+    document.getElementById('mini-track').textContent = snap.track.title;
+    document.getElementById('btn-mini-play').textContent = snap.wanted && !snap.error ? '❚❚' : '▶';
+    document.getElementById('btn-audio').classList.toggle('is-playing', !!snap.playing);
+  });
+  const snap0 = audio.snapshot();
+  document.getElementById('mini-track').textContent = snap0.track.title;
+
+  // Primary CTA
+  document.getElementById('btn-primary-closeup').addEventListener('click', () => {
+    const scene = SCENES[state.sceneIndex];
+    const p = PRIMARY_CLOSEUP[scene.id];
+    if (p) openCloseup(p.id);
+  });
+
+  // Esc closes sheets first
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openSheetId) closeSheets();
+  }, true);
+
+  // Drag to pan
+  const stage = document.getElementById('stage-frame');
+  let drag = null;
+  let suppressClick = false;
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest('button')) return;
+    const edge = 20;
+    if (e.clientX < edge || e.clientX > window.innerWidth - edge) return;
+    drag = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      startPan: panView.x,
+      active: false,
+      overscroll: 0,
+    };
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.active) {
+      if (Math.hypot(dx, dy) < 5) return;
+      if (Math.abs(dx) <= 1.15 * Math.abs(dy)) { drag = null; return; }
+      drag.active = true;
+      stage.classList.add('is-dragging');
+      // Do not capture the pointer: touch pointers are implicitly captured by the
+      // hit target, and re-capturing fires lostpointercapture mid-gesture.
+    }
+    const L = panLimit();
+    if (L <= 0) {
+      drag.overscroll = dx;
+      return;
+    }
+    const raw = drag.startPan + dx;
+    const clamped = Math.min(0, Math.max(-L, raw));
+    drag.overscroll = raw - clamped;
+    panView.x = clamped;
+    applyPanTransform();
+    drag.lastX = e.clientX;
+  });
+
+  const endDrag = (e) => {
+    if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+    const d = drag;
+    drag = null;
+    stage.classList.remove('is-dragging');
+    if (!d.active) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 0);
+    const L = panLimit();
+    const totalDx = (e && e.clientX !== undefined ? e.clientX : d.lastX) - d.startX;
+    if (L <= 0) {
+      if (Math.abs(totalDx) > 48) switchScene(totalDx < 0 ? state.sceneIndex + 1 : state.sceneIndex - 1);
+      return;
+    }
+    // At an edge, keep dragging outward to change room
+    if (d.overscroll < -70 && panView.x <= -L + 0.5) {
+      switchScene(state.sceneIndex + 1);
+      return;
+    }
+    if (d.overscroll > 70 && panView.x >= -0.5) {
+      switchScene(state.sceneIndex - 1);
+      return;
+    }
+    state.panHintSeen = true;
+    const hint = document.getElementById('pan-hint');
+    if (hint) hint.classList.add('hidden');
+    rememberPan();
+  };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endDrag);
+  stage.addEventListener('click', (e) => {
+    if (suppressClick) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
+  window.addEventListener('resize', () => layoutPanCanvas(true));
+  window.addEventListener('orientationchange', () => setTimeout(() => layoutPanCanvas(true), 120));
+  layoutPanCanvas(true);
+}
