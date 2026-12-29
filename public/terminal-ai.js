@@ -136,7 +136,7 @@
 
     return [
       '【房车 NOMAD-09 实时状态摘要】',
-      '- 营地天气：' + weatherLabel,
+      '- 营地天气：雨夜松林营地',
       '- 固态能源：' + state.fuel + '%，净水循环：' + state.water + '%',
       '- 车内状态：暖意饱腹 ' + state.warmth + '/100，清醒专注 ' + state.focus + '/100，橘猫亲密 ' + state.catBond + '/100（' + catStatus + '）',
       '- 正在收听的 Lofi：' + trackStr,
@@ -196,6 +196,7 @@
   }
 
   function generateOfflineFallback(charId, userText, state, audio, weatherLabel) {
+    weatherLabel = '雨夜松林营地';
     var text = String(userText || '');
     var track = (audio && typeof audio.getCurrentTrack === 'function') ? audio.getCurrentTrack() : null;
     var trackName = track ? track.title : 'Cold & Rainy';

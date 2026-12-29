@@ -295,7 +295,7 @@ class NomadAudio {
     rainSrc.loop = true;
     this.rainFilter = ctx.createBiquadFilter();
     this.rainFilter.type = 'bandpass';
-    this.rainFilter.frequency.value = 920;
+    this.rainFilter.frequency.value = 980;
     this.rainFilter.Q.value = 0.7;
     this.gains.rain = ctx.createGain();
     this.gains.rain.gain.value = this.volumes.rain * 0.22;
@@ -462,12 +462,6 @@ class NomadAudio {
     if (!this.ctx || !this.gains[key]) return;
     const scale = key === 'rain' ? 0.22 : key === 'vinyl' ? 0.16 : 0.10;
     this.gains[key].gain.setTargetAtTime(Math.max(0.0001, val01 * scale), this.ctx.currentTime, 0.08);
-  }
-
-  setWeatherProfile(weather) {
-    if (!this.ctx || !this.rainFilter) return;
-    const freqMap = { rain_pine: 980, snow_pass: 540, coast_dusk: 720, aurora_camp: 420 };
-    this.rainFilter.frequency.setTargetAtTime(freqMap[weather] || 900, this.ctx.currentTime, 0.35);
   }
 
   // Tactile SFX (always works on user click even if ambient music is off)

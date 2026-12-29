@@ -11,12 +11,7 @@
 
   const STORAGE_KEY = 'nomad09_rv_state_v1';
 
-  const WEATHERS = [
-    { id: 'rain_pine', label: '雨夜松林营地', desc: '细雨轻落在静谧松林营地，低矮灯桩在湿润地面上映出暖光。' },
-    { id: 'snow_pass', label: '雪夜松林营地', desc: '细雪轻轻落在营地松枝上，车内暖风把寒意隔在窗外。' },
-    { id: 'coast_dusk', label: '海岸黄昏营地', desc: '房车停在海岸边，晚霞与远处港湾暖灯静静亮着。' },
-    { id: 'aurora_camp', label: '极光荒野营地', desc: '静谧荒原上空泛起淡绿微光，适合停靠扎营发呆。' },
-  ];
+  const CAMP_LOCATION = '雨夜松林营地';
 
   const SCENES = [
     {
@@ -30,7 +25,7 @@
       poster: './assets/scenes/rv01_cockpit_camp.png',
       hotspots: [
         { x: 44, y: 58, label: '营地中控', closeup: 'cockpit' },
-        { x: 32, y: 26, label: '营地窗外氛围', closeup: 'cockpit' },
+        { x: 32, y: 26, label: '营地驻车中控', closeup: 'cockpit' },
         { x: 58, y: 78, label: '啜一口热饮', action: 'sipMug' },
       ],
     },
@@ -135,7 +130,7 @@
       poster: './assets/scenes/rv08_lounge.png',
       hotspots: [
         { x: 56, y: 56, label: '调节 Lofi 黑胶音景', action: 'openAudioTab' },
-        { x: 38, y: 32, label: '营地窗外氛围', closeup: 'cockpit' },
+        { x: 38, y: 32, label: '营地驻车中控', closeup: 'cockpit' },
         { x: 20, y: 72, label: '窝进卡座发呆', action: 'relaxLounge' },
       ],
     },
@@ -159,12 +154,11 @@
     rv05_shower: { id: 'mirror', label: '雾气镜涂鸦' },
     rv06_storage: { id: 'drone', label: '无人机补给' },
     rv07_airlock: { id: 'drone', label: '无人机补给' },
-    rv08_lounge: { id: 'cockpit', label: '营地氛围' },
+    rv08_lounge: { id: 'cockpit', label: '营地中控' },
   };
 
   const DEFAULT_STATE = {
     sceneIndex: 0,
-    weather: 'rain_pine',
     campLanterns: true,
     defrostOn: false,
     roofGlow: true,
@@ -224,6 +218,7 @@
     merged.drone = Object.assign({}, DEFAULT_STATE.drone, parsed.drone || {});
     if (!Array.isArray(merged.recentActions)) merged.recentActions = [];
     if (merged && 'driveMode' in merged) delete merged.driveMode;
+    if ('weather' in merged) delete merged.weather;
     return merged;
   }
 
@@ -524,12 +519,6 @@
       panView.x = Math.min(0, Math.max(-L, -L * 0.5));
     }
     applyPanTransform();
-
-    const hint = document.getElementById('pan-hint');
-    if (hint) {
-      if (L > 40 && !state.panHintSeen) hint.classList.remove('hidden');
-      else hint.classList.add('hidden');
-    }
   }
 
   function rememberPan() {
@@ -591,13 +580,17 @@
     const layer = document.getElementById('hotspots-layer');
     layer.classList.toggle('is-hidden', !state.showHotspots);
     layer.innerHTML = '';
-    scene.hotspots.forEach(function (h) {
+    scene.hotspots.forEach(function (h, i) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'hotspot' + (h.closeup ? ' closeup-pin' : '');
       btn.style.left = h.x + '%';
       btn.style.top = h.y + '%';
-      btn.innerHTML = '<span class="hotspot-orb"></span><span class="hotspot-label">' + h.label + '</span>';
+      var orb = document.createElement('span');
+      orb.className = 'hotspot-orb';
+      orb.setAttribute('aria-hidden', 'true');
+      orb.style.animationDelay = [0, -2, -4][i % 3] + 's';
+      btn.appendChild(orb);
       btn.setAttribute('aria-label', h.label);
       btn.title = h.label;
       btn.addEventListener('click', function () {
@@ -659,11 +652,10 @@
   }
 
   function renderStatusUI() {
-    const w = WEATHERS.find(function (x) { return x.id === state.weather; }) || WEATHERS[0];
     document.body.classList.toggle('camp-lanterns-off', state.campLanterns === false);
     document.body.classList.toggle('camp-defrost', !!state.defrostOn);
     document.body.classList.toggle('camp-roof-off', state.roofGlow === false);
-    document.getElementById('chip-weather').textContent = w.label;
+    document.getElementById('chip-weather').textContent = CAMP_LOCATION;
     document.getElementById('chip-fuel').textContent = '能源 ' + state.fuel + '%';
     document.getElementById('chip-credits').textContent = state.credits + ' CR';
 
@@ -721,7 +713,6 @@
     }
 
     document.getElementById('btn-hotspots').classList.toggle('active', state.showHotspots);
-    audio.setWeatherProfile(state.weather);
   }
 
   function runQuickAction(action) {
@@ -966,7 +957,6 @@
       const droneDotX = state.drone.status === 'enroute'
         ? 235 - Math.round(((state.drone.total - state.drone.eta) / state.drone.total) * 115)
         : 120;
-      const weatherObj = WEATHERS.find(function (w) { return w.id === state.weather; }) || WEATHERS[0];
 
       body.innerHTML =
         '<div class="term-mode-tabs">' +
@@ -988,7 +978,7 @@
                 '<text x="12" y="20" fill="#e7dcc8" font-size="10" font-family="monospace">NOMAD-09 [CAMP]</text>' +
                 '<text x="12" y="168" fill="#cbb99d" font-size="10" font-family="monospace">DRONE: ' + state.drone.status.toUpperCase() + '</text>' +
               '</svg>' +
-              '<p class="muted-text" style="margin-top:8px">当前坐标：' + weatherObj.label + ' · 余额 ' + state.credits + ' CR</p>' +
+              '<p class="muted-text" style="margin-top:8px">当前坐标：' + CAMP_LOCATION + ' · 余额 ' + state.credits + ' CR</p>' +
             '</div>' +
             '<div class="term-screen">' +
               '<div class="term-head"><span>RIGHT // LOG & GIGS</span><span>NOMAD-OS</span></div>' +
@@ -1016,7 +1006,7 @@
         global.NomadTerminalAI.renderTerminalChat(aiPane, {
           state: state,
           audio: audio,
-          weatherLabel: weatherObj.label,
+          weatherLabel: CAMP_LOCATION,
           onToast: showToast,
         });
       }
@@ -1142,14 +1132,6 @@
               '<span class="cockpit-sw-left">' + ico('rain', 15) + '挡风雨刷</span><span class="cockpit-sw-state">' + (state.wipersOn ? 'ON' : 'OFF') + '</span>' +
             '</button>' +
           '</div>' +
-          '<div class="choice-row" id="weather-choices">' +
-            WEATHERS.map(function (w) {
-              return '<button type="button" class="secondary-btn ' + (state.weather === w.id ? 'active' : '') + '" data-w="' + w.id + '">' + w.label + '</button>';
-            }).join('') +
-          '</div>' +
-          '<div class="progress-box">' +
-            '<span id="weather-desc">' + (WEATHERS.find(function (w) { return w.id === state.weather; }) || WEATHERS[0]).desc + '</span>' +
-          '</div>' +
         '</div>';
 
       body.querySelector('#btn-camp-lanterns').addEventListener('click', function () {
@@ -1174,15 +1156,6 @@
         state.wipersOn = !state.wipersOn;
         audio.playSwitchClick();
         saveState(); renderCloseup('cockpit');
-      });
-      body.querySelectorAll('#weather-choices button').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          state.weather = btn.dataset.w;
-          audio.playSwitchClick();
-          saveState(); renderSceneUI(); renderStatusUI(); renderCloseup('cockpit');
-          const w = WEATHERS.find(function (x) { return x.id === state.weather; });
-          showToast('营地氛围已切换：' + w.label);
-        });
       });
       return;
     }
@@ -1560,12 +1533,10 @@
 
     const toggleAudioUI = function () {
       audio.toggle();
-      audio.setWeatherProfile(state.weather);
       renderPlayer(audio.snapshot());
     };
     document.getElementById('btn-play-track').addEventListener('click', function () {
       audio.toggleMusic();
-      audio.setWeatherProfile(state.weather);
     });
     document.getElementById('btn-prev-track').addEventListener('click', function () { audio.prev(); });
     document.getElementById('btn-next-track').addEventListener('click', function () { audio.next(); });
@@ -1592,7 +1563,6 @@
 
     // Start default music and ambience; audio.js falls back to the first user gesture.
     audio.startDefaultAudio();
-    audio.setWeatherProfile(state.weather);
   }
 
   // ---------- Immersive HUD, sheets, drag-to-pan ----------
@@ -1651,7 +1621,6 @@
     // Mini player
     document.getElementById('btn-mini-play').addEventListener('click', function () {
       audio.toggleMusic();
-      audio.setWeatherProfile(state.weather);
     });
     document.getElementById('btn-mini-next').addEventListener('click', function () { audio.next(); });
     document.getElementById('btn-mini-open').addEventListener('click', function () { openSheet('audio-sheet'); });
@@ -1783,8 +1752,6 @@
       panView.x = Math.min(0, Math.max(-L, panView.x));
       applyPanTransform();
       state.panHintSeen = true;
-      const hint = document.getElementById('pan-hint');
-      if (hint) hint.classList.add('hidden');
       rememberPan();
       const vx = releaseVelocity(d);
       if (Math.abs(vx) > 0.08) startPanMomentum(vx);
