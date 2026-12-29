@@ -1,13 +1,16 @@
+(function (global) {
+  'use strict';
+
 // NOMAD-09 audio: real CC-BY Lofi tracks (HTMLAudioElement) + Web Audio ambient beds + tactile SFX
 
-export const TRACKS = [
+var TRACKS = [
   {
     id: 'cold_rainy',
     title: 'Cold & Rainy',
     artist: 'Purrple Cat',
     license: 'CC BY 4.0',
     src: './audio/lofi_cold_rainy.mp3',
-    source: 'https://opengameart.org/content/purrple-cat-up-all-night-lofi-album',
+        source: 'OpenGameArt · Purrple Cat Up All Night',
   },
   {
     id: 'just_a_dream',
@@ -15,7 +18,7 @@ export const TRACKS = [
     artist: 'Purrple Cat',
     license: 'CC BY 4.0',
     src: './audio/lofi_just_a_dream.mp3',
-    source: 'https://opengameart.org/content/purrple-cat-up-all-night-lofi-album',
+        source: 'OpenGameArt · Purrple Cat Up All Night',
   },
   {
     id: 'friends_forever',
@@ -23,7 +26,7 @@ export const TRACKS = [
     artist: 'Purrple Cat',
     license: 'CC BY 4.0',
     src: './audio/lofi_friends_forever.mp3',
-    source: 'https://opengameart.org/content/purrple-cat-up-all-night-lofi-album',
+        source: 'OpenGameArt · Purrple Cat Up All Night',
   },
   {
     id: 'short_walk',
@@ -31,11 +34,11 @@ export const TRACKS = [
     artist: 'Purrple Cat',
     license: 'CC BY 4.0',
     src: './audio/lofi_short_walk.mp3',
-    source: 'https://opengameart.org/content/purrple-cat-up-all-night-lofi-album',
+        source: 'OpenGameArt · Purrple Cat Up All Night',
   },
 ];
 
-export class NomadAudio {
+class NomadAudio {
   constructor() {
     this.ctx = null;
     this.running = false;
@@ -109,7 +112,7 @@ export class NomadAudio {
 
   _emit() {
     for (const fn of this.listeners) {
-      try { fn(this.snapshot()); } catch {}
+      try { fn(this.snapshot()); } catch (e) {}
     }
   }
 
@@ -432,3 +435,7 @@ export class NomadAudio {
     });
   }
 }
+
+  global.NOMAD_TRACKS = TRACKS;
+  global.NomadAudio = NomadAudio;
+})(window);
