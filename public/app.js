@@ -1473,9 +1473,13 @@
 
     wireImmersiveUI();
 
-    // Initial Load
+    // Initial Load: first visit starts in 01 cockpit; saved visits are restored asynchronously.
     switchScene(state.sceneIndex, true);
     renderStatusUI();
+
+    // Start default music and ambience; audio.js falls back to the first user gesture.
+    audio.startDefaultAudio();
+    audio.setWeatherProfile(state.weather);
   }
 
   // ---------- Immersive HUD, sheets, drag-to-pan ----------

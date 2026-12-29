@@ -52,6 +52,10 @@ class NomadAudio {
     this.gains = {};
     this.rainFilter = null;
     this.listeners = new Set();
+    this.autoplayPending = false;
+    this._autoAttempt = 0;
+    this._autoUnlockHandler = null;
+    this._playSeq = 0;
 
     this.musicEl = document.createElement('audio');
     this.musicEl.id = 'lofi-player';
@@ -139,9 +143,131 @@ class NomadAudio {
       this.ctx = new AC();
       this._buildAmbientBeds();
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+    this._resumeCtx();
+  }
+
+  _resumeCtx() {
+    if (!this.ctx || this.ctx.state === 'running' || typeof this.ctx.resume !== 'function') {
+      return Promise.resolve();
     }
+    try {
+      const p = this.ctx.resume();
+      return Promise.resolve(p).catch(() => {});
+    } catch (e) {
+      return Promise.resolve();
+    }
+  }
+
+  _clearAutoplayListeners() {
+    if (!this._autoUnlockHandler) return;
+    const types = ['pointerdown', 'touchstart', 'keydown', 'pointerup', 'touchend', 'click'];
+    for (let i = 0; i < types.length; i++) {
+      document.removeEventListener(types[i], this._autoUnlockHandler, true);
+    }
+    this._autoUnlockHandler = null;
+  }
+
+  cancelAutoplay() {
+    this.autoplayPending = false;
+    this._autoAttempt++;
+    this._clearAutoplayListeners();
+  }
+
+  startDefaultAudio() {
+    if (this._defaultAudioStarted) return;
+    this._defaultAudioStarted = true;
+    this.autoplayPending = true;
+
+    this._autoUnlockHandler = (e) => {
+      if (!this.autoplayPending) {
+        this._clearAutoplayListeners();
+        return;
+      }
+      const target = e.target;
+      const el = target && target.nodeType === 1 ? target : target && target.parentElement;
+      // Leave explicit playback controls to their own click handlers.
+      if (el && el.closest && el.closest('#btn-mini-play, #btn-play-track, #btn-audio-toggle-big, #btn-next-track, #btn-mini-next, #btn-prev-track, #track-list')) {
+        return;
+      }
+      this._attemptDefaultAudio();
+    };
+    const types = ['pointerdown', 'touchstart', 'keydown', 'pointerup', 'touchend', 'click'];
+    for (let i = 0; i < types.length; i++) {
+      document.addEventListener(types[i], this._autoUnlockHandler, true);
+    }
+    this._attemptDefaultAudio();
+  }
+
+  _attemptDefaultAudio() {
+    if (!this.autoplayPending) return;
+    const attempt = ++this._autoAttempt;
+    let musicPromise;
+    let contextPromise;
+    try {
+      this.ensureCtx();
+      this._setAmbient(true);
+      contextPromise = this._resumeCtx();
+      this.musicWanted = true;
+      this.musicEl.volume = this.volumes.music;
+      if (!this.musicEl.paused && this.musicPlaying) {
+        musicPromise = Promise.resolve();
+      } else {
+        const seq = ++this._playSeq;
+        musicPromise = Promise.resolve(this.musicEl.play()).then(() => {
+          if (seq !== this._playSeq && !this.musicWanted) return;
+          if (!this.musicEl.paused && this.musicWanted) {
+            this.musicPlaying = true;
+            this.loading = false;
+          }
+        });
+      }
+      this._emit();
+    } catch (e) {
+      this._deferDefaultAudio();
+      return;
+    }
+
+    let musicOk = false;
+    musicPromise.then(() => {
+      musicOk = true;
+      this._checkDefaultAudioDone();
+    }).catch(() => {
+      if (attempt !== this._autoAttempt || !this.autoplayPending) return;
+      this._deferDefaultAudio();
+    });
+    contextPromise.then(() => {
+      if (musicOk) this._checkDefaultAudioDone();
+      if (this.autoplayPending && musicOk && this.ctx && this.ctx.state !== 'running') {
+        this._emit();
+      }
+    });
+  }
+
+  _checkDefaultAudioDone() {
+    if (!this.autoplayPending) return;
+    if (this.musicWanted && !this.musicEl.paused &&
+        (!this.ctx || this.ctx.state === 'running')) {
+      this.autoplayPending = false;
+      this._clearAutoplayListeners();
+    }
+    this._emit();
+  }
+
+  _deferDefaultAudio() {
+    if (!this.autoplayPending) return;
+    // Show the actual stopped state while waiting for a user gesture.
+    this.musicWanted = false;
+    this.musicPlaying = false;
+    this.loading = false;
+    this.running = false;
+    if (this.ctx && this.gains.master) {
+      try {
+        const now = this.ctx.currentTime;
+        this.gains.master.gain.cancelScheduledValues(now);
+        this.gains.master.gain.setValueAtTime(0.0001, now);
+      } catch (e) {}
+    }
+    this._emit();
   }
 
   _createNoiseBuffer(seconds = 3) {
@@ -219,6 +345,7 @@ class NomadAudio {
   // Top-bar / big button: start or stop the whole soundscape (music + ambience).
   toggle() {
     const turnOn = !(this.running || this.musicWanted);
+    this.cancelAutoplay();
     this._setAmbient(turnOn);
     if (turnOn) this.playMusic();
     else this.pauseMusic();
@@ -229,21 +356,30 @@ class NomadAudio {
   _playMusicElement() {
     this.musicWanted = true;
     this.musicEl.volume = this.volumes.music;
-    const p = this.musicEl.play();
-    if (p && typeof p.then === 'function') {
-      p.then(() => {
-        this.musicPlaying = true;
-        this.loading = false;
-        this._emit();
-      }).catch(() => {
-        // Autoplay rejection or interrupted load: keep UI calm, no console error.
-        this.musicPlaying = false;
-        this._emit();
-      });
+    const seq = ++this._playSeq;
+    try {
+      const p = this.musicEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (seq !== this._playSeq || !this.musicWanted) return;
+          this.musicPlaying = !this.musicEl.paused;
+          this.loading = false;
+          this._emit();
+        }).catch(() => {
+          if (seq !== this._playSeq) return;
+          // Autoplay rejection or interrupted load: keep UI calm, no console error.
+          this.musicPlaying = false;
+          this._emit();
+        });
+      }
+    } catch (e) {
+      this.musicPlaying = false;
+      this._emit();
     }
   }
 
   playMusic() {
+    this.cancelAutoplay();
     this.ensureCtx();
     if (!this.running) this._setAmbient(true);
     if (this.musicEl.readyState < 1) this.loading = true;
@@ -252,6 +388,8 @@ class NomadAudio {
   }
 
   pauseMusic() {
+    this.cancelAutoplay();
+    this._playSeq++;
     this.musicWanted = false;
     this.musicEl.pause();
     this.musicPlaying = false;
@@ -259,7 +397,7 @@ class NomadAudio {
   }
 
   toggleMusic() {
-    if (this.musicWanted && !this.musicEl.paused) this.pauseMusic();
+    if (this.musicWanted && (!this.musicEl.paused || this.autoplayPending)) this.pauseMusic();
     else this.playMusic();
     return this.musicWanted;
   }
@@ -275,18 +413,30 @@ class NomadAudio {
   }
 
   setTrack(idx) {
+    if (this.autoplayPending) {
+      this.cancelAutoplay();
+      this._setAmbient(true);
+    }
     const shouldPlay = this.musicWanted || this.running;
     this._loadTrack(idx, shouldPlay || true);
     if (!this.running) this._setAmbient(true);
   }
 
   next(fromEnded = false) {
+    if (this.autoplayPending) {
+      this.cancelAutoplay();
+      this._setAmbient(true);
+    }
     const autoplay = fromEnded ? true : (this.musicWanted || true);
     this._loadTrack(this.trackIndex + 1, autoplay);
     if (!this.running) this._setAmbient(true);
   }
 
   prev() {
+    if (this.autoplayPending) {
+      this.cancelAutoplay();
+      this._setAmbient(true);
+    }
     if (this.musicEl.currentTime > 3) {
       this.musicEl.currentTime = 0;
       if (!this.musicWanted) this.playMusic();
