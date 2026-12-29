@@ -1,14 +1,16 @@
-/* NOMAD-09 · High-Contrast Hard-Edge Flat Game UI (Black / Cool Gray / Crimson Divider) */
+/* NOMAD-09 · High-Contrast Hard-Edge Flat Game UI (Warm Walnut / Parchment / Terracotta Divider) */
 :root {
-  --ui-black: #0d0d10;
-  --ui-ink: #141418;
-  --ui-screen: #121318;
-  --ui-gray: #cbd0da;
-  --ui-gray-hi: #e2e6ee;
-  --ui-gray-mid: #aeb5c2;
-  --ui-gray-dim: #7b8290;
-  --ui-red: #b32026;
-  --ui-red-hi: #cf282f;
+  --ui-black: #181310;
+  --ui-ink: #231b16;
+  --ui-screen: #181310;
+  --ui-gray: #e7dcc8;
+  --ui-gray-hi: #f2e9d8;
+  --ui-gray-mid: #d4c4a8;
+  --ui-gray-dim: #a89780;
+  --ui-red: #c84b28;
+  --ui-red-hi: #d97a2b;
+  --ui-red-fill: #9e351b;
+  --ui-accent-text: #a83e20;
   --font-ui: "SF Pro Display", "Segoe UI", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
   --xhs-top-offset: 0px;
@@ -120,7 +122,7 @@ button {
 }
 
 body.camp-lanterns-off .stage-tint {
-  background: rgba(6, 10, 18, 0.24);
+  background: rgba(18, 12, 8, 0.24);
 }
 
 body.camp-defrost .stage-tint {
@@ -138,7 +140,7 @@ body.camp-roof-off .stage-frame .stage-video {
   bottom: 0;
   left: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 64%, rgba(0, 0, 0, 0.34) 100%);
+  background: radial-gradient(ellipse at center, rgba(18, 12, 8, 0) 64%, rgba(18, 12, 8, 0.34) 100%);
 }
 
 .grad-top,
@@ -153,13 +155,13 @@ body.camp-roof-off .stage-frame .stage-video {
 .grad-top {
   top: 0;
   height: 96px;
-  background: linear-gradient(to bottom, rgba(13, 13, 16, 0.58), rgba(13, 13, 16, 0));
+  background: linear-gradient(to bottom, rgba(24, 19, 16, 0.58), rgba(24, 19, 16, 0));
 }
 
 .grad-bottom {
   bottom: 0;
   height: 128px;
-  background: linear-gradient(to top, rgba(13, 13, 16, 0.68), rgba(13, 13, 16, 0));
+  background: linear-gradient(to top, rgba(24, 19, 16, 0.68), rgba(24, 19, 16, 0));
 }
 
 /* ==================== Hotspots (Sharp Geometric Crosshair Pins) ==================== */
@@ -224,7 +226,7 @@ body.pure .hotspots-layer {
 
 .hotspot:hover .hotspot-orb::after,
 .hotspot:focus-visible .hotspot-orb::after {
-  background: var(--ui-red);
+  background: var(--ui-red-hi);
 }
 
 .hotspot-label {
@@ -375,7 +377,7 @@ body.pure .hud-top .loc {
 
 .loc-dot {
   margin: 0 6px;
-  color: var(--ui-red);
+  color: var(--ui-accent-text);
   font-weight: 900;
 }
 
@@ -420,7 +422,7 @@ body.pure .hud-top .loc {
   padding: 0 10px;
   display: inline-flex;
   align-items: center;
-  background: var(--ui-red);
+  background: var(--ui-red-fill);
   color: var(--ui-gray-hi);
   border: 2px solid var(--ui-black);
   font-size: 12px;
@@ -472,7 +474,7 @@ body.pure .hud-bottom {
   padding: 6px 10px;
   background: var(--ui-black);
   color: var(--ui-gray);
-  border: 2px solid #3c404b;
+  border: 2px solid #5a4636;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -558,7 +560,7 @@ body.pure .hud-bottom {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 800;
-  background: var(--ui-red);
+  background: var(--ui-red-fill);
   color: var(--ui-gray-hi);
   padding: 1px 4px;
   margin-right: 7px;
@@ -600,7 +602,7 @@ body.pure .hud-bottom {
   right: 0;
   bottom: 0;
   left: 0;
-  background: rgba(8, 8, 10, 0.72);
+  background: rgba(20, 13, 9, 0.72);
   z-index: 40;
 }
 
@@ -679,8 +681,8 @@ body.pure .hud-bottom {
 }
 
 .icon-close:hover {
-  background: var(--ui-red);
-  color: var(--ui-gray-hi);
+  background: var(--ui-red-hi);
+  color: var(--ui-black);
 }
 
 .sheet-tabs-bar {
@@ -850,7 +852,7 @@ body.pure .hud-bottom {
 .meter-track {
   flex: 1;
   height: 12px;
-  background: #23252d;
+  background: #30251d;
   border: 2px solid var(--ui-gray);
   margin: 0 8px;
   overflow: hidden;
@@ -887,8 +889,8 @@ body.pure .hud-bottom {
 }
 
 .primary-btn:hover:not(:disabled) {
-  background: var(--ui-red);
-  color: var(--ui-gray-hi);
+  background: var(--ui-red-hi);
+  color: var(--ui-black);
 }
 
 .secondary-btn {
@@ -953,9 +955,11 @@ body.pure .hud-bottom {
   color: var(--ui-gray);
 }
 
+.mini-launch:hover .ui-ico-wrap { color: var(--ui-black); }
+
 .mini-launch:hover {
-  background: var(--ui-red);
-  color: var(--ui-gray-hi);
+  background: var(--ui-red-hi);
+  color: var(--ui-black);
 }
 
 .room-grid {
@@ -1058,9 +1062,9 @@ body.pure .hud-bottom {
 }
 
 .seg-btn:hover {
-  background: var(--ui-red);
-  color: var(--ui-gray-hi);
-  border-color: var(--ui-red);
+  background: var(--ui-red-hi);
+  color: var(--ui-black);
+  border-color: var(--ui-red-hi);
 }
 
 .seg-cells {
@@ -1097,7 +1101,7 @@ body.pure .hud-bottom {
   justify-content: space-between;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 2px solid #2b2e37;
+  border-top: 2px solid #45362a;
 }
 
 .opt-toggle-item {
@@ -1130,7 +1134,7 @@ body.pure .hud-bottom {
 }
 
 .sq-toggle:not(.active) .sq-t-off {
-  background: var(--ui-red);
+  background: var(--ui-red-fill);
   color: var(--ui-gray-hi);
 }
 
@@ -1183,9 +1187,9 @@ body.pure .hud-bottom {
 }
 
 .sq-ctrl-btn:hover {
-  background: var(--ui-red);
-  color: var(--ui-gray-hi);
-  border-color: var(--ui-red);
+  background: var(--ui-red-hi);
+  color: var(--ui-black);
+  border-color: var(--ui-red-hi);
 }
 
 .transport-play {
@@ -1223,7 +1227,7 @@ body.pure .hud-bottom {
   padding: 0 8px 8px;
   font-size: 11px;
   line-height: 1.45;
-  color: #3a3f4a;
+  color: #473629;
 }
 
 /* ==================== Close-Up Modal Shell ==================== */
@@ -1309,7 +1313,7 @@ body.pure .hud-bottom {
   bottom: 34%;
   width: 26px;
   height: 26px;
-  background: rgba(255, 255, 255, 0.36);
+  background: rgba(242, 233, 216, 0.36);
   animation: steamRise 1.8s infinite ease-out;
 }
 
@@ -1403,7 +1407,7 @@ body.pure .hud-bottom {
 
 .shop-card-desc {
   font-size: 11px;
-  color: #3a3f4a;
+  color: #473629;
   margin-top: 4px;
   line-height: 1.35;
 }
@@ -1603,9 +1607,9 @@ body.pure .hud-bottom {
 }
 
 .ai-reset-btn:hover {
-  background: var(--ui-red);
-  color: var(--ui-gray-hi);
-  border-color: var(--ui-red);
+  background: var(--ui-red-hi);
+  color: var(--ui-black);
+  border-color: var(--ui-red-hi);
 }
 
 .ai-chat-log {
@@ -1652,7 +1656,7 @@ body.pure .hud-bottom {
 }
 
 .ai-msg-row.from-bot .ai-msg-bubble {
-  background: #171920;
+  background: #231b16;
   color: var(--ui-gray-hi);
   border: 2px solid var(--ui-gray);
   border-left: 4px solid var(--ui-gray);
@@ -1661,7 +1665,7 @@ body.pure .hud-bottom {
 .ai-msg-row.is-error .ai-msg-bubble {
   border-color: var(--ui-red-hi);
   border-left-color: var(--ui-red-hi);
-  color: #ffb8bb;
+  color: #ffc6a6;
 }
 
 .ai-msg-row.is-loading .ai-msg-bubble {
@@ -1725,7 +1729,7 @@ body.pure .hud-bottom {
   margin-top: 6px;
   font-family: var(--font-mono);
   font-size: 11px;
-  color: #3a3f4a;
+  color: #473629;
 }
 
 /* Radar & Journal inside Terminal */
@@ -1758,8 +1762,8 @@ body.pure .hud-bottom {
 .radar-svg {
   width: 100%;
   height: auto;
-  background: #090a0d;
-  border: 1px solid #353945;
+  background: #140f0c;
+  border: 1px solid #514031;
 }
 
 .term-subtabs {
@@ -1770,7 +1774,7 @@ body.pure .hud-bottom {
 .term-subtabs button {
   flex: 1;
   padding: 6px 8px;
-  background: #1b1d24;
+  background: #231b16;
   color: var(--ui-gray-mid);
   border: 1px solid var(--ui-gray);
   font-size: 11px;
@@ -1793,7 +1797,7 @@ body.pure .hud-bottom {
   font-size: 12px;
   line-height: 1.45;
   padding: 6px 0;
-  border-bottom: 1px solid #2b2e37;
+  border-bottom: 1px solid #45362a;
 }
 
 .journal-time {
@@ -1812,7 +1816,7 @@ body.pure .hud-bottom {
   align-items: center;
   justify-content: space-between;
   padding: 6px 0;
-  border-bottom: 1px solid #2b2e37;
+  border-bottom: 1px solid #45362a;
   font-size: 12px;
 }
 
@@ -1823,7 +1827,7 @@ body.pure .hud-bottom {
 .journal-form input {
   flex: 1;
   padding: 6px 8px;
-  background: #171920;
+  background: #231b16;
   color: var(--ui-gray-hi);
   border: 1px solid var(--ui-gray);
   font-size: 12px;
@@ -1866,7 +1870,7 @@ body.pure .hud-bottom {
   font-size: 11px;
   font-weight: 900;
   padding: 2px 7px;
-  background: var(--ui-red);
+  background: var(--ui-red-fill);
   color: var(--ui-gray-hi);
 }
 

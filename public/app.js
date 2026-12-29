@@ -813,14 +813,14 @@
             '<div class="term-screen">' +
               '<div class="term-head"><span>LEFT // RADAR</span><span>CAMP PARKED</span></div>' +
               '<svg class="radar-svg" viewBox="0 0 280 180">' +
-                '<circle cx="120" cy="92" r="72" fill="none" stroke="#3a3f4a" stroke-width="1.5" />' +
-                '<circle cx="120" cy="92" r="44" fill="none" stroke="#3a3f4a" stroke-dasharray="4 4" />' +
-                '<line x1="120" y1="16" x2="120" y2="168" stroke="#2c303a" />' +
-                '<line x1="40" y1="92" x2="200" y2="92" stroke="#2c303a" />' +
-                '<rect x="115" y="87" width="10" height="10" fill="#cbd0da" />' +
-                '<rect x="' + (droneDotX - 4) + '" y="46" width="8" height="8" fill="#cf282f" />' +
-                '<text x="12" y="20" fill="#cbd0da" font-size="10" font-family="monospace">NOMAD-09 [CAMP]</text>' +
-                '<text x="12" y="168" fill="#9ba2b0" font-size="10" font-family="monospace">DRONE: ' + state.drone.status.toUpperCase() + '</text>' +
+                '<circle cx="120" cy="92" r="72" fill="none" stroke="#75604a" stroke-width="1.5" />' +
+                '<circle cx="120" cy="92" r="44" fill="none" stroke="#75604a" stroke-dasharray="4 4" />' +
+                '<line x1="120" y1="16" x2="120" y2="168" stroke="#3d2e23" />' +
+                '<line x1="40" y1="92" x2="200" y2="92" stroke="#3d2e23" />' +
+                '<rect x="115" y="87" width="10" height="10" fill="#e7dcc8" />' +
+                '<rect x="' + (droneDotX - 4) + '" y="46" width="8" height="8" fill="#e88a45" />' +
+                '<text x="12" y="20" fill="#e7dcc8" font-size="10" font-family="monospace">NOMAD-09 [CAMP]</text>' +
+                '<text x="12" y="168" fill="#cbb99d" font-size="10" font-family="monospace">DRONE: ' + state.drone.status.toUpperCase() + '</text>' +
               '</svg>' +
               '<p class="muted-text" style="margin-top:8px">当前坐标：' + weatherObj.label + ' · 余额 ' + state.credits + ' CR</p>' +
             '</div>' +
@@ -893,7 +893,7 @@
           var sp = document.createElement('span');
           sp.appendChild(document.createTextNode(g.title + ' '));
           var st = document.createElement('strong');
-          st.style.color = '#cf282f';
+          st.style.color = '#e88a45';
           st.textContent = '+' + g.reward + ' CR';
           sp.appendChild(st);
           card.appendChild(sp);
@@ -1110,9 +1110,9 @@
         ctx.globalCompositeOperation = 'source-over';
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const grad = ctx.createRadialGradient(480, 260, 40, 480, 260, 380);
-        grad.addColorStop(0, 'rgba(235, 232, 224, 0.72)');
-        grad.addColorStop(0.65, 'rgba(225, 222, 214, 0.45)');
-        grad.addColorStop(1, 'rgba(220, 215, 206, 0.12)');
+        grad.addColorStop(0, 'rgba(242, 233, 216, 0.72)');
+        grad.addColorStop(0.65, 'rgba(231, 220, 200, 0.45)');
+        grad.addColorStop(1, 'rgba(212, 196, 168, 0.12)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       };
