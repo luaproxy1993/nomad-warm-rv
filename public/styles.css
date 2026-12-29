@@ -1933,3 +1933,142 @@ body.pure .hud-bottom {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==================== Manual in-page landscape ==================== */
+#app-viewport {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+body.landscape-rotated #app-viewport {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: 100vh;
+  height: 100vw;
+  width: var(--vp-w, 100vh);
+  height: var(--vp-h, 100vw);
+  -webkit-transform: translate(-50%, -50%) rotate(90deg);
+  transform: translate(-50%, -50%) rotate(90deg);
+  -webkit-transform-origin: center center;
+  transform-origin: center center;
+  --xhs-top-offset: 0px;
+  --xhs-bottom-offset: 0px;
+}
+
+#btn-rotate, .hud-actions .sq-btn {
+  flex-shrink: 0;
+}
+
+body.landscape-rotated .hud-top {
+  top: 10px;
+  left: var(--rot-safe-left, 16px);
+  right: var(--rot-safe-right, 16px);
+}
+
+body.landscape-rotated .hud-bottom {
+  bottom: 10px;
+  left: var(--rot-safe-left, 16px);
+  right: var(--rot-safe-right, 16px);
+}
+
+body.landscape-rotated .scene-strip,
+body.landscape-rotated .pan-hint {
+  margin-bottom: 6px;
+}
+body.landscape-rotated .pan-hint {
+  margin-bottom: 0;
+  bottom: 96px;
+}
+
+body.landscape-rotated .sq-btn,
+body.landscape-rotated .chip-drone {
+  width: 40px;
+  height: 40px;
+}
+body.landscape-rotated .chip-drone {
+  width: auto;
+}
+body.landscape-rotated .mini-title {
+  max-width: 170px;
+  font-size: 12px;
+}
+body.landscape-rotated .primary-cta {
+  padding: 0 16px;
+  font-size: 13px;
+}
+body.landscape-rotated .sheet {
+  top: 8px;
+  bottom: 8px;
+  left: auto;
+  right: var(--rot-safe-right, 12px);
+  width: 420px;
+  max-width: calc(var(--vp-w, 100vh) - var(--rot-safe-left, 16px) - var(--rot-safe-right, 16px));
+}
+body.landscape-rotated .modal-backdrop {
+  padding: 8px var(--rot-safe-right, 12px) 8px var(--rot-safe-left, 12px);
+}
+body.landscape-rotated .closeup-img {
+  max-height: 160px;
+}
+body.landscape-rotated .shop-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+body.landscape-rotated .cockpit-switches {
+  grid-template-columns: repeat(2, 1fr);
+}
+body.landscape-rotated .stage-frame {
+  touch-action: none;
+}
+body.landscape-rotated .hotspots-layer {
+  touch-action: none;
+}
+
+/* Keep the delivery alert out of the title and rotation controls on narrow phones. */
+@media (max-width: 680px) {
+  body:not(.landscape-rotated) .hud-actions > .chip-drone {
+    position: absolute;
+    top: 42px;
+    right: 0;
+    height: 32px;
+    padding: 0 8px;
+  }
+}
+
+#safe-area-sensor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding: 0;
+  padding-top: constant(safe-area-inset-top);
+  padding-bottom: constant(safe-area-inset-bottom);
+}
+
+@supports (padding-top: env(safe-area-inset-top)) {
+  #safe-area-sensor {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Keep the four top controls and the location label readable on very narrow phones. */
+@media (max-width: 350px) {
+  body:not(.landscape-rotated) .hud-top { left: 6px; right: 6px; }
+  body:not(.landscape-rotated) .hud-actions > * + * { margin-left: 4px; }
+  body:not(.landscape-rotated) .hud-actions .sq-btn { width: 34px; height: 34px; }
+  body:not(.landscape-rotated) .loc-sub {
+    padding: 2px 5px;
+    font-size: 9px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+}

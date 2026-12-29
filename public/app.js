@@ -388,6 +388,106 @@
     panMomentumFrame = global.requestAnimationFrame(tick);
   }
 
+  function isLandscapeRotated() {
+    return document.body.classList.contains('landscape-rotated');
+  }
+
+  function getViewportSize() {
+    const w = window.innerWidth || document.documentElement.clientWidth;
+    const h = window.innerHeight || document.documentElement.clientHeight;
+    return isLandscapeRotated() ? { w: h, h: w } : { w: w, h: h };
+  }
+
+  function visualPoint(e) {
+    return isLandscapeRotated() ? { x: e.clientY, y: -e.clientX } : { x: e.clientX, y: e.clientY };
+  }
+
+  function localElementPoint(el, clientX, clientY) {
+    const rect = el.getBoundingClientRect();
+    if (isLandscapeRotated()) {
+      return {
+        x: (clientY - rect.top) / (rect.height || 1),
+        y: (rect.right - clientX) / (rect.width || 1),
+      };
+    }
+    return {
+      x: (clientX - rect.left) / (rect.width || 1),
+      y: (clientY - rect.top) / (rect.height || 1),
+    };
+  }
+
+  function syncViewportRotation() {
+    const w = window.innerWidth || document.documentElement.clientWidth;
+    const h = window.innerHeight || document.documentElement.clientHeight;
+    if (isLandscapeRotated() && w >= h) {
+      document.body.classList.remove('landscape-rotated');
+    }
+    const vp = document.getElementById('app-viewport');
+    const root = document.documentElement;
+    if (vp && isLandscapeRotated()) {
+      root.style.setProperty('--vp-w', h + 'px');
+      root.style.setProperty('--vp-h', w + 'px');
+      const cs = window.getComputedStyle(root);
+      const physicalTop = parseFloat(cs.getPropertyValue('--xhs-top-offset')) || 0;
+      const physicalBottom = parseFloat(cs.getPropertyValue('--xhs-bottom-offset')) || 0;
+      // Clockwise rotation maps the physical top edge to the local left edge.
+      root.style.setProperty('--rot-safe-left', Math.ceil(12 + physicalTop) + 'px');
+      root.style.setProperty('--rot-safe-right', Math.ceil(12 + physicalBottom) + 'px');
+    }
+    updateRotationSafeAreas();
+    const btn = document.getElementById('btn-rotate');
+    if (btn) {
+      btn.classList.toggle('active', isLandscapeRotated());
+      btn.setAttribute('aria-pressed', String(isLandscapeRotated()));
+    }
+    if (document.body.classList.contains('immersive')) {
+      const stage = document.getElementById('stage-frame');
+      if (stage) stage.classList.remove('is-dragging');
+    }
+  }
+
+  function setLandscapeRotated(on) {
+    if (on && window.innerWidth >= window.innerHeight) return false;
+    if (isLandscapeRotated() === !!on) return false;
+    stopPanMomentum(true);
+    rememberPan();
+    document.body.classList.toggle('landscape-rotated', !!on);
+    syncViewportRotation();
+    layoutPanCanvas(!on);
+    const stage = document.getElementById('stage-frame');
+    if (stage) { stage.scrollLeft = 0; stage.scrollTop = 0; }
+    const vp = document.getElementById('app-viewport');
+    if (vp) { vp.scrollLeft = 0; vp.scrollTop = 0; }
+    const pill = document.querySelector('#scene-strip .scene-btn.active');
+    const strip = document.getElementById('scene-strip');
+    if (pill && strip && !on) {
+      strip.scrollLeft = Math.max(0, pill.offsetLeft - (strip.clientWidth - pill.offsetWidth) / 2);
+    } else if (strip && on) {
+      strip.scrollLeft = 0;
+    }
+    if (global.NomadXhs && typeof global.NomadXhs.applyWindowInfo === 'function') {
+      Promise.resolve(global.NomadXhs.applyWindowInfo()).then(updateRotationSafeAreas).catch(function () {});
+    }
+    return true;
+  }
+
+  function updateRotationSafeAreas() {
+    if (!isLandscapeRotated()) return;
+    const root = document.documentElement;
+    const cs = window.getComputedStyle(root);
+    const top = parseFloat(cs.getPropertyValue('--xhs-top-offset')) || 0;
+    const bottom = parseFloat(cs.getPropertyValue('--xhs-bottom-offset')) || 0;
+    const sensor = document.getElementById('safe-area-sensor');
+    let nativeTop = 0, nativeBottom = 0;
+    if (sensor) {
+      const sc = window.getComputedStyle(sensor);
+      nativeTop = parseFloat(sc.paddingTop) || 0;
+      nativeBottom = parseFloat(sc.paddingBottom) || 0;
+    }
+    root.style.setProperty('--rot-safe-left', Math.ceil(12 + Math.max(top, nativeTop)) + 'px');
+    root.style.setProperty('--rot-safe-right', Math.ceil(12 + Math.max(bottom, nativeBottom)) + 'px');
+  }
+
   function panLimit() {
     return Math.max(0, panView.canvasW - panView.stageW);
   }
@@ -403,8 +503,9 @@
     const stage = document.getElementById('stage-frame');
     const canvas = document.getElementById('pan-canvas');
     if (!stage || !canvas) return;
-    const sw = stage.clientWidth;
-    const sh = stage.clientHeight;
+    const viewport = getViewportSize();
+    const sw = isLandscapeRotated() ? viewport.w : stage.clientWidth;
+    const sh = isLandscapeRotated() ? viewport.h : stage.clientHeight;
     panView.stageW = sw;
     panView.stageH = sh;
     const aspect = 16 / 9;
@@ -520,7 +621,14 @@
       btn.classList.toggle('active', idx === state.sceneIndex);
     });
     const activePill = document.querySelector('#scene-strip .scene-btn.active');
-    if (activePill && activePill.scrollIntoView) {
+    if (activePill && isLandscapeRotated()) {
+      const strip = document.getElementById('scene-strip');
+      if (strip) {
+        const ar = activePill.getBoundingClientRect();
+        const sr = strip.getBoundingClientRect();
+        strip.scrollLeft += (ar.top + ar.height / 2) - (sr.top + sr.height / 2);
+      }
+    } else if (activePill && activePill.scrollIntoView) {
       activePill.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     }
 
@@ -666,6 +774,10 @@
   // ---------- Close-Up Modal System ----------
   function openCloseup(id) {
     stopPanMomentum(true);
+    if (id === 'terminal' && isLandscapeRotated()) {
+      setLandscapeRotated(false);
+      showToast('已自动切回竖屏，方便打字聊天');
+    }
     activeCloseup = id;
     audio.playSwitchClick();
     const modal = document.getElementById('closeup-modal');
@@ -1103,9 +1215,10 @@
         '橘猫蹭了蹭你的指尖，又继续发出绵长的 Zzz…',
       ];
       body.querySelector('#cat-hit').addEventListener('click', function (e) {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
+        const hit = e.currentTarget;
+        const point = localElementPoint(hit, e.clientX, e.clientY);
+        const x = point.x * (isLandscapeRotated() ? hit.offsetWidth : hit.getBoundingClientRect().width);
+        const y = point.y * (isLandscapeRotated() ? hit.offsetHeight : hit.getBoundingClientRect().height);
         const p = document.createElement('span');
         p.className = 'cat-float';
         p.textContent = Math.random() > 0.4 ? 'PURR +5' : 'Zzz +5';
@@ -1174,9 +1287,9 @@
 
       let drawing = false;
       const wipeAt = function (clientX, clientY) {
-        const rect = canvas.getBoundingClientRect();
-        const x = ((clientX - rect.left) / rect.width) * canvas.width;
-        const y = ((clientY - rect.top) / rect.height) * canvas.height;
+        const point = localElementPoint(canvas, clientX, clientY);
+        const x = point.x * canvas.width;
+        const y = point.y * canvas.height;
         ctx.globalCompositeOperation = 'destination-out';
         const brush = ctx.createRadialGradient(x, y, 4, x, y, 24);
         brush.addColorStop(0, 'rgba(0,0,0,0.95)');
@@ -1578,11 +1691,12 @@
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (e.target.closest('.hud-top, .hud-bottom, .sheet, .modal-backdrop')) return;
       const t = panNow();
+      const point = visualPoint(e);
       drag = {
         id: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
-        lastX: e.clientX,
+        startX: point.x,
+        startY: point.y,
+        lastX: point.x,
         startPan: panView.x,
         active: false,
         overscroll: 0,
@@ -1599,8 +1713,9 @@
         stage.classList.remove('is-dragging');
         return;
       }
-      const dx = e.clientX - drag.startX;
-      const dy = e.clientY - drag.startY;
+      const point = visualPoint(e);
+      const dx = point.x - drag.startX;
+      const dy = point.y - drag.startY;
       if (!drag.active) {
         if (Math.hypot(dx, dy) < 5) return;
         if (Math.abs(dx) <= 1.15 * Math.abs(dy)) { drag = null; return; }
@@ -1617,7 +1732,7 @@
       drag.overscroll = raw - clamped;
       panView.x = clamped;
       applyPanTransform();
-      drag.lastX = e.clientX;
+      drag.lastX = point.x;
 
       const t = panNow();
       const samples = drag.samples;
@@ -1689,8 +1804,52 @@
     });
     global.addEventListener('pagehide', function () { stopPanMomentum(true); });
 
-    window.addEventListener('resize', function () { layoutPanCanvas(true); });
-    window.addEventListener('orientationchange', function () { setTimeout(function () { layoutPanCanvas(true); }, 120); });
+    document.getElementById('btn-rotate').addEventListener('click', function () {
+      if (!isLandscapeRotated() && window.innerWidth >= window.innerHeight) {
+        showToast('当前已是横屏宽视角');
+        return;
+      }
+      setLandscapeRotated(!isLandscapeRotated());
+    });
+
+    document.addEventListener('focusin', function (e) {
+      const t = e.target;
+      if (isLandscapeRotated() && t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.type !== 'button') {
+        setLandscapeRotated(false);
+        showToast('已自动切回竖屏，方便打字聊天');
+        // Keep the focused field ready for the keyboard.
+        if (typeof t.focus === 'function') t.focus();
+      }
+    });
+
+    function relayoutViewport() {
+      if (isLandscapeRotated()) {
+        stopPanMomentum(true);
+        rememberPan();
+      }
+      syncViewportRotation();
+      layoutPanCanvas(true);
+    }
+    window.addEventListener('resize', relayoutViewport);
+    window.addEventListener('orientationchange', function () { setTimeout(relayoutViewport, 120); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () {
+        if (isLandscapeRotated()) relayoutViewport();
+      });
+    }
+
+    // The container bridge writes safe-area values asynchronously.
+    if (window.MutationObserver) {
+      const root = document.documentElement;
+      new MutationObserver(function () {
+        if (!isLandscapeRotated()) return;
+        const oldL = root.style.getPropertyValue('--rot-safe-left');
+        const oldR = root.style.getPropertyValue('--rot-safe-right');
+        updateRotationSafeAreas();
+        if (oldL === root.style.getPropertyValue('--rot-safe-left') && oldR === root.style.getPropertyValue('--rot-safe-right')) return;
+      }).observe(root, { attributes: true, attributeFilter: ['style'] });
+    }
+    syncViewportRotation();
     layoutPanCanvas(true);
   }
 

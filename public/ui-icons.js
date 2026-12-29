@@ -2,6 +2,7 @@
   'use strict';
 
   var PATHS = {
+    rotate: "<g transform=\"rotate(-30 12 12)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"8.2\" y=\"6\" width=\"7.6\" height=\"12\"/><path d=\"M11 15.5h2\"/></g><path d=\"M15.8 2.2c3.6.7 5.9 3.2 6.2 6.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path fill=\"currentColor\" d=\"M19.5 7.6l2.6 3.1 1.9-3.6z\"/><g transform=\"rotate(180 12 12)\"><path d=\"M15.8 2.2c3.6.7 5.9 3.2 6.2 6.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path fill=\"currentColor\" d=\"M19.5 7.6l2.6 3.1 1.9-3.6z\"/></g>",
     speaker: '<path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 4.23v2.06a6 6 0 0 1 0 11.42v2.06a8 8 0 0 0 0-15.54z"/>',
     music: '<path fill="currentColor" d="M9 18a3 3 0 1 1-2-2.83V5h12v10a3 3 0 1 1-2-2.83V8H9v10z"/>',
     play: '<path fill="currentColor" d="M7 5l12 7-12 7V5z"/>',
