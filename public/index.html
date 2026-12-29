@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NOMAD-09 · 暖光高科技房车</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1510'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f5a649'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0d10'/%3E%3Crect x='2' y='2' width='28' height='8' fill='%23cbd0da'/%3E%3Crect x='2' y='10' width='28' height='3' fill='%23b32026'/%3E%3Crect x='6' y='17' width='20' height='9' fill='%23cbd0da'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="immersive">
   <!-- Fullscreen scene stage -->
   <div class="stage-frame" id="stage-frame">
     <div class="pan-canvas" id="pan-canvas">
+      <img id="stage-poster" class="stage-poster" src="./assets/scenes/rv01_cockpit_camp.png" alt="NOMAD-09 雨夜松林营地驾驶室" />
       <video id="video-a" class="stage-video active" muted loop playsinline autoplay preload="auto"></video>
       <video id="video-b" class="stage-video" muted loop playsinline autoplay preload="auto"></video>
       <div class="stage-tint" id="stage-tint"></div>
@@ -19,92 +20,112 @@
     <div class="stage-vignette"></div>
     <div class="grad-top" aria-hidden="true"></div>
     <div class="grad-bottom" aria-hidden="true"></div>
-<div class="stage-toast" id="stage-toast" role="status" aria-live="polite"></div>
-    <div class="pan-hint hidden" id="pan-hint">左右拖动可环视车内</div>
+    <div class="stage-toast" id="stage-toast" role="status" aria-live="polite"></div>
+    <div class="pan-hint hidden" id="pan-hint">左右拖动环视当前舱室</div>
   </div>
 
-  <!-- Top minimal HUD -->
+  <!-- Top minimal hard-edge HUD -->
   <header class="hud-top" id="hud-top">
     <div class="loc">
-      <h1 class="loc-title"><span id="scene-num">01</span><span class="loc-sep">·</span><span id="scene-title">驾驶室</span></h1>
-      <p class="loc-sub">
+      <div class="loc-plate">
+        <span class="loc-num" id="scene-num">01</span>
+        <span class="loc-sep">|</span>
+        <h1 class="loc-title" id="scene-title">驾驶室</h1>
+      </div>
+      <div class="loc-sub">
         <span id="chip-weather">雨夜松林营地</span>
-        <span class="loc-dot">·</span>
+        <span class="loc-dot">/</span>
         <span id="chip-fuel">能源 84%</span>
         <span class="scene-desc hidden" id="scene-desc"></span>
-      </p>
+      </div>
     </div>
     <div class="hud-actions">
-      <button class="chip-drone hidden" id="chip-drone-alert" type="button" aria-label="无人机包裹">📦</button>
-      <button class="round-btn" id="btn-audio" type="button" aria-label="Lofi 音乐与环境音" title="Lofi 音乐与环境音">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 18.5a2.5 2.5 0 1 1-2-2.45V6.2l11-2.2v10.55a2.5 2.5 0 1 1-2-2.45V7.1L9 8.5v10z"/></svg>
+      <button class="chip-drone hidden" id="chip-drone-alert" type="button" aria-label="无人机包裹">
+        <svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 5h18v14H3V5zm2 2v3h14V7H5zm0 5v5h6v-5H5zm8 0v5h6v-5h-6z"/></svg>
+        <span id="chip-drone-text">DRONE</span>
       </button>
-      <button class="round-btn active" id="btn-hotspots" type="button" aria-label="显示或隐藏光点与界面" title="纯享模式：隐藏光点与界面">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5zm6.5 12.2l.8 2.3 2.3.8-2.3.8-.8 2.3-.8-2.3-2.3-.8 2.3-.8.8-2.3z"/></svg>
+      <button class="sq-btn" id="btn-audio" type="button" aria-label="音景设置" title="OPTIONS // 音景设置">
+        <svg class="ui-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 18a3 3 0 1 1-2-2.83V5h12v10a3 3 0 1 1-2-2.83V8H9v10z"/></svg>
       </button>
-      <button class="round-btn" id="btn-menu" type="button" aria-label="功能菜单" title="功能菜单">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 7h14M5 12h14M5 17h14"/></svg>
+      <button class="sq-btn active" id="btn-hotspots" type="button" aria-label="显示或隐藏热点" title="HOTSPOTS // 纯享模式">
+        <svg class="ui-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11 2h2v4h-2V2zm0 16h2v4h-2v-4zM2 11h4v2H2v-2zm16 0h4v2h-4v-2zM7 7h10v10H7V7zm2 2v6h6V9H9zm2 2h2v2h-2v-2z"/></svg>
+      </button>
+      <button class="sq-btn" id="btn-menu" type="button" aria-label="功能菜单" title="MENU // 功能菜单">
+        <svg class="ui-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5h18v3H3V5zm0 5.5h18v3H3v-3zM3 16h18v3H3v-3z"/></svg>
       </button>
     </div>
   </header>
 
-  <!-- Bottom minimal HUD -->
+  <!-- Bottom minimal hard-edge HUD -->
   <footer class="hud-bottom" id="hud-bottom">
     <nav class="scene-strip" id="scene-strip" aria-label="房车舱室切换"></nav>
     <div class="bottom-row">
       <div class="mini-player" id="mini-player">
-        <button class="mini-play" id="btn-mini-play" type="button" aria-label="播放或暂停 Lofi">▶</button>
-        <button class="mini-title" id="btn-mini-open" type="button" title="打开 Lofi 音景">
+        <button class="mini-play" id="btn-mini-play" type="button" aria-label="播放或暂停 Lofi">
+          <svg class="ui-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 5l12 7-12 7V5z"/></svg>
+        </button>
+        <button class="mini-title" id="btn-mini-open" type="button" title="打开音景面板">
+          <span class="mini-tag">BGM</span>
           <span id="mini-track">Cold &amp; Rainy</span>
         </button>
-        <button class="mini-next" id="btn-mini-next" type="button" aria-label="下一首">⏭</button>
+        <button class="mini-next" id="btn-mini-next" type="button" aria-label="下一首">
+          <svg class="ui-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M15.5 5H18v14h-2.5V5zM6 5l8 7-8 7V5z"/></svg>
+        </button>
       </div>
-      <button class="primary-cta" id="btn-primary-closeup" type="button">中控换景</button>
+      <button class="primary-cta" id="btn-primary-closeup" type="button">营地中控</button>
     </div>
   </footer>
 
   <!-- Sheet backdrop -->
   <div class="sheet-backdrop hidden" id="sheet-backdrop"></div>
 
-  <!-- Menu sheet -->
-  <aside class="sheet hidden" id="menu-sheet" role="dialog" aria-modal="true" aria-label="功能菜单">
+  <!-- Menu sheet (PAUSED / LEVEL SELECT style) -->
+  <aside class="sheet hidden" id="menu-sheet" role="dialog" aria-modal="true" aria-label="系统菜单">
     <div class="sheet-head">
-      <div class="drawer-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="interact" role="tab" aria-selected="true" type="button">特写互动</button>
-        <button class="tab-btn" data-tab="status" role="tab" aria-selected="false" type="button">物资与能源</button>
+      <div class="sheet-head-title">
+        <span class="sheet-code">MENU // SYSTEM</span>
+        <span class="sheet-title">房车总控与舱室</span>
       </div>
-      <button class="icon-close" id="btn-close-menu" type="button" aria-label="关闭菜单">✕</button>
+      <button class="icon-close" id="btn-close-menu" type="button" aria-label="关闭菜单">
+        <svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 6.4L6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
+      </button>
+    </div>
+    <div class="sheet-tabs-bar" role="tablist">
+      <button class="tab-btn active" data-tab="interact" role="tab" aria-selected="true" type="button">LEVELS · 舱室与特写</button>
+      <button class="tab-btn" data-tab="status" role="tab" aria-selected="false" type="button">STATUS · 物资与能源</button>
     </div>
     <div class="sheet-body">
       <div class="tab-panel active" id="panel-interact">
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">当前舱室</span>
+            <span class="card-kicker">CURRENT // 当前舱室</span>
             <span class="card-badge" id="drawer-scene-tag">01 / 08</span>
           </div>
-          <p class="scene-story" id="drawer-scene-story"></p>
+          <div class="card-screen">
+            <p class="scene-story" id="drawer-scene-story"></p>
+          </div>
           <div class="quick-actions" id="drawer-scene-actions"></div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">车内暖意状态</span>
+            <span class="card-kicker">CABIN // 车内暖意状态</span>
             <span class="card-badge" id="cat-mood-badge">橘猫熟睡中</span>
           </div>
-          <div class="meter-list">
+          <div class="card-screen meter-list">
             <div class="meter-row">
               <span>暖意饱腹</span>
-              <div class="meter-track"><div class="meter-fill amber" id="meter-warmth" style="width:76%"></div></div>
+              <div class="meter-track"><div class="meter-fill" id="meter-warmth" style="width:76%"></div></div>
               <strong id="val-warmth">76</strong>
             </div>
             <div class="meter-row">
               <span>清醒专注</span>
-              <div class="meter-track"><div class="meter-fill gold" id="meter-focus" style="width:68%"></div></div>
+              <div class="meter-track"><div class="meter-fill" id="meter-focus" style="width:68%"></div></div>
               <strong id="val-focus">68</strong>
             </div>
             <div class="meter-row">
               <span>橘猫亲密</span>
-              <div class="meter-track"><div class="meter-fill coral" id="meter-cat" style="width:64%"></div></div>
+              <div class="meter-track"><div class="meter-fill red" id="meter-cat" style="width:64%"></div></div>
               <strong id="val-cat">64</strong>
             </div>
           </div>
@@ -112,14 +133,14 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">全车 7 套近景特写直达</span>
+            <span class="card-kicker">CLOSEUPS // 7 套近景特写</span>
           </div>
           <div class="closeup-grid" id="all-closeups-grid"></div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">8 个舱室一览</span>
+            <span class="card-kicker">LEVEL SELECT // 8 个舱室</span>
             <span class="card-badge" id="chip-credits">180 CR</span>
           </div>
           <div class="room-grid" id="room-grid"></div>
@@ -129,18 +150,18 @@
       <div class="tab-panel" id="panel-status">
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">房车核心能源</span>
+            <span class="card-kicker">POWER // 房车核心能源</span>
             <span class="card-badge" id="status-mode-badge">营地休整 · 太阳能微充</span>
           </div>
-          <div class="meter-list">
+          <div class="card-screen meter-list">
             <div class="meter-row">
               <span>固态燃料</span>
-              <div class="meter-track"><div class="meter-fill amber" id="meter-fuel" style="width:84%"></div></div>
+              <div class="meter-track"><div class="meter-fill" id="meter-fuel" style="width:84%"></div></div>
               <strong id="val-fuel">84%</strong>
             </div>
             <div class="meter-row">
               <span>净水循环</span>
-              <div class="meter-track"><div class="meter-fill teal" id="meter-water" style="width:96%"></div></div>
+              <div class="meter-track"><div class="meter-fill" id="meter-water" style="width:96%"></div></div>
               <strong id="val-water">96%</strong>
             </div>
           </div>
@@ -148,7 +169,7 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">后备物资库存</span>
+            <span class="card-kicker">INVENTORY // 后备物资库存</span>
             <span class="card-badge" id="status-credits-badge">180 CR</span>
           </div>
           <div class="inv-grid" id="inv-grid"></div>
@@ -156,76 +177,109 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">送货无人机调度</span>
+            <span class="card-kicker">DRONE // 送货无人机调度</span>
             <span class="card-badge" id="drone-status-badge">待命</span>
           </div>
-          <p class="muted-text" id="drone-status-text">无人机停泊在车尾回收坞，可随时下单补给。</p>
-          <div class="drone-bar-wrap hidden" id="drawer-drone-bar-wrap">
-            <div class="meter-track"><div class="meter-fill amber" id="drawer-drone-bar" style="width:0%"></div></div>
+          <div class="card-screen">
+            <p class="muted-text" id="drone-status-text">无人机停泊在车尾回收坞，可随时下单补给。</p>
+            <div class="drone-bar-wrap hidden" id="drawer-drone-bar-wrap">
+              <div class="meter-track"><div class="meter-fill red" id="drawer-drone-bar" style="width:0%"></div></div>
+            </div>
           </div>
-          <button class="primary-btn full-w" id="btn-open-drone-from-drawer" type="button">打开无人机补给与拆箱特写</button>
+          <button class="primary-btn full-w" id="btn-open-drone-from-drawer" type="button">打开无人机补给与拆箱坞</button>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Audio sheet -->
-  <aside class="sheet hidden" id="audio-sheet" role="dialog" aria-modal="true" aria-label="Lofi 音景">
+  <!-- Audio sheet (OPTIONS style with segmented square bars & ON/OFF toggles) -->
+  <aside class="sheet hidden" id="audio-sheet" role="dialog" aria-modal="true" aria-label="音景选项">
     <div class="sheet-head">
-      <span class="sheet-title">Lofi 音景</span>
-      <button class="icon-close" id="btn-close-audio" type="button" aria-label="关闭音景">✕</button>
+      <div class="sheet-head-title">
+        <span class="sheet-code">OPTIONS</span>
+        <span class="sheet-title">音景与混音台</span>
+      </div>
+      <button class="icon-close" id="btn-close-audio" type="button" aria-label="关闭音景">
+        <svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 6.4L6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
+      </button>
     </div>
     <div class="sheet-body">
       <div class="tab-panel active" id="panel-audio">
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">开源 Lofi 音乐</span>
+            <span class="card-kicker">MIXER // 分段方块混音</span>
             <span class="card-badge" id="audio-state-badge">未开启</span>
           </div>
-          <div class="now-playing" id="now-playing">
-            <div class="np-title" id="np-title">Cold &amp; Rainy</div>
-            <div class="np-meta" id="np-meta">Purrple Cat · CC BY 4.0</div>
-            <div class="np-progress">
-              <span id="np-time">0:00</span>
-              <div class="meter-track"><div class="meter-fill amber" id="np-bar" style="width:0%"></div></div>
-              <span id="np-dur">0:00</span>
+          <div class="options-screen">
+            <div class="opt-seg-row" data-vol-key="music">
+              <span class="opt-label">BGM 音乐</span>
+              <div class="seg-control" id="seg-music"></div>
+            </div>
+            <div class="opt-seg-row" data-vol-key="vinyl">
+              <span class="opt-label">VNL 黑胶</span>
+              <div class="seg-control" id="seg-vinyl"></div>
+            </div>
+            <div class="opt-seg-row" data-vol-key="rain">
+              <span class="opt-label">RN  雨雪</span>
+              <div class="seg-control" id="seg-rain"></div>
+            </div>
+            <div class="opt-seg-row" data-vol-key="pine">
+              <span class="opt-label">WND 松风</span>
+              <div class="seg-control" id="seg-pine"></div>
+            </div>
+            <div class="opt-toggles-row">
+              <div class="opt-toggle-item">
+                <span class="opt-label">MASTER</span>
+                <button type="button" class="sq-toggle" id="btn-audio-toggle-big" aria-pressed="false">
+                  <span class="sq-t-on">ON</span><span class="sq-t-off">OFF</span>
+                </button>
+              </div>
+              <div class="opt-toggle-item">
+                <span class="opt-label">LOOP</span>
+                <button type="button" class="sq-toggle" id="btn-loop-mode" aria-pressed="false" title="切换顺序连播 / 单曲循环">
+                  <span class="sq-t-on">ONE</span><span class="sq-t-off">ALL</span>
+                </button>
+              </div>
             </div>
           </div>
-          <div class="transport" role="group" aria-label="Lofi 播放控制">
-            <button class="secondary-btn" id="btn-prev-track" type="button" aria-label="上一首">⏮</button>
-            <button class="primary-btn" id="btn-play-track" type="button">▶ 播放</button>
-            <button class="secondary-btn" id="btn-next-track" type="button" aria-label="下一首">⏭</button>
-            <button class="secondary-btn" id="btn-loop-mode" type="button" title="切换顺序连播 / 单曲循环">顺序连播</button>
-          </div>
-          <div class="track-list" id="track-list"></div>
-          <p class="credit-line" id="music-credit">音乐：Purrple Cat《Up All Night》· CC BY 4.0 · <a href="https://purrplecat.itch.io" target="_blank" rel="noopener noreferrer">purrplecat.itch.io</a> · 来源 <a href="https://opengameart.org/content/purrple-cat-up-all-night-lofi-album" target="_blank" rel="noopener noreferrer">OpenGameArt</a>。环境音（黑胶 / 雨雪 / 营地松风）仍可独立叠加。</p>
-          <button class="secondary-btn full-w" id="btn-audio-toggle-big" type="button">开启音乐 + 环境音</button>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <span class="card-kicker">独立环境音混音</span>
+            <span class="card-kicker">PLAYLIST // 开源 Lofi 歌单</span>
           </div>
-          <div class="slider-list">
-            <label class="slider-row">
-              <span>Lofi 音乐</span>
-              <input type="range" id="vol-music" min="0" max="100" value="72" />
-            </label>
-            <label class="slider-row">
-              <span>黑胶底噪</span>
-              <input type="range" id="vol-vinyl" min="0" max="100" value="28" />
-            </label>
-            <label class="slider-row">
-              <span>窗外雨雪</span>
-              <input type="range" id="vol-rain" min="0" max="100" value="42" />
-            </label>
-            <label class="slider-row">
-              <span>营地松风</span>
-              <input type="range" id="vol-pine" min="0" max="100" value="24" />
-            </label>
+          <div class="now-playing" id="now-playing">
+            <div class="np-top">
+              <div class="np-title" id="np-title">Cold &amp; Rainy</div>
+              <div class="np-meta" id="np-meta">Purrple Cat · CC BY 4.0</div>
+            </div>
+            <div class="np-progress">
+              <span id="np-time">0:00</span>
+              <div class="meter-track"><div class="meter-fill red" id="np-bar" style="width:0%"></div></div>
+              <span id="np-dur">0:00</span>
+            </div>
+            <div class="transport" role="group" aria-label="Lofi 播放控制">
+              <button class="sq-ctrl-btn" id="btn-prev-track" type="button" aria-label="上一首">
+                <svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 5h2.5v14H6V5zm4 7l8-7v14l-8-7z"/></svg>
+              </button>
+              <button class="primary-btn transport-play" id="btn-play-track" type="button">PLAY · 播放</button>
+              <button class="sq-ctrl-btn" id="btn-next-track" type="button" aria-label="下一首">
+                <svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 5H18v14h-2.5V5zM6 5l8 7-8 7V5z"/></svg>
+              </button>
+            </div>
           </div>
+          <div class="track-list" id="track-list"></div>
+          <p class="credit-line" id="music-credit">音乐：Purrple Cat《Up All Night》· CC BY 4.0 · OpenGameArt。环境音可独立叠加。</p>
         </div>
       </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="foot-sq-btn" id="btn-audio-ok" type="button" aria-label="确认并关闭">
+        <svg class="ui-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 12.5l2-2 3.8 3.8L18 6l2 2-10.2 10.3L4 12.5z"/></svg>
+      </button>
+      <button class="foot-sq-btn" id="btn-audio-cancel" type="button" aria-label="关闭">
+        <svg class="ui-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 6.4L6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
+      </button>
     </div>
   </aside>
 
@@ -233,16 +287,22 @@
   <div class="modal-backdrop hidden" id="closeup-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-shell">
       <div class="modal-header">
-        <div>
-          <span class="modal-kicker" id="modal-kicker">近景特写</span>
+        <div class="modal-title-wrap">
+          <span class="modal-kicker" id="modal-kicker">CLOSEUP // 01</span>
           <h2 class="modal-title" id="modal-title">特写互动</h2>
         </div>
-        <button class="icon-close" id="btn-close-modal" type="button" aria-label="关闭特写">✕</button>
+        <button class="icon-close" id="btn-close-modal" type="button" aria-label="关闭特写">
+          <svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 6.4L6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
+        </button>
       </div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <script defer src="./xhs-bridge.js"></script>
+  <script defer src="./ui-icons.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./terminal-ai.js"></script>
+  <script defer src="./app.js"></script>
 </body>
 </html>
