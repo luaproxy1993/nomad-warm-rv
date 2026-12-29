@@ -337,6 +337,56 @@
 
   // ---------- Pan canvas (drag to look around, strictly locked to current room) ----------
   const panView = { x: 0, canvasW: 0, stageW: 0, stageH: 0 };
+  let panMomentumFrame = 0;
+  let panLayoutVersion = 0;
+
+  function panNow() {
+    return global.performance && typeof global.performance.now === 'function'
+      ? global.performance.now() : Date.now();
+  }
+
+  function stopPanMomentum(save) {
+    if (!panMomentumFrame) return false;
+    global.cancelAnimationFrame(panMomentumFrame);
+    panMomentumFrame = 0;
+    if (save !== false) rememberPan();
+    return true;
+  }
+
+  function startPanMomentum(initialVelocity) {
+    stopPanMomentum(false);
+    let vx = Math.max(-2.4, Math.min(2.4, initialVelocity));
+    const L0 = panLimit();
+    if (L0 <= 0 || Math.abs(vx) <= 0.08) return;
+    if ((vx < 0 && panView.x <= -L0) || (vx > 0 && panView.x >= 0)) return;
+    if (typeof global.requestAnimationFrame !== 'function' || typeof global.cancelAnimationFrame !== 'function') return;
+
+    const sceneIndex = state.sceneIndex;
+    const decayRate = -Math.log(0.945) / 16.67;
+    let lastTime = panNow();
+
+    function tick() {
+      panMomentumFrame = 0;
+      if (state.sceneIndex !== sceneIndex) return;
+      const now = panNow();
+      const dt = Math.max(0, now - lastTime);
+      lastTime = now;
+      const L = panLimit();
+      // Exact displacement for exponential damping, independent of frame rate.
+      const decay = Math.exp(-decayRate * dt);
+      const next = panView.x + vx * (1 - decay) / decayRate;
+      vx *= decay;
+      panView.x = Math.min(0, Math.max(-L, next));
+      applyPanTransform();
+
+      if (L <= 0 || next <= -L || next >= 0 || Math.abs(vx) < 0.015) {
+        rememberPan();
+        return;
+      }
+      panMomentumFrame = global.requestAnimationFrame(tick);
+    }
+    panMomentumFrame = global.requestAnimationFrame(tick);
+  }
 
   function panLimit() {
     return Math.max(0, panView.canvasW - panView.stageW);
@@ -344,10 +394,12 @@
 
   function applyPanTransform() {
     const canvas = document.getElementById('pan-canvas');
-    if (canvas) canvas.style.transform = 'translate3d(' + Math.round(panView.x) + 'px, 0, 0)';
+    if (canvas) canvas.style.transform = 'translate3d(' + (Math.round(panView.x * 100) / 100) + 'px, 0, 0)';
   }
 
   function layoutPanCanvas(restore) {
+    stopPanMomentum(true);
+    panLayoutVersion++;
     const stage = document.getElementById('stage-frame');
     const canvas = document.getElementById('pan-canvas');
     if (!stage || !canvas) return;
@@ -414,6 +466,7 @@
 
   function switchScene(index, silent) {
     if (index < 0 || index >= SCENES.length) return;
+    stopPanMomentum(false);
     rememberPan();
     state.sceneIndex = index;
     saveState();
@@ -612,6 +665,7 @@
 
   // ---------- Close-Up Modal System ----------
   function openCloseup(id) {
+    stopPanMomentum(true);
     activeCloseup = id;
     audio.playSwitchClick();
     const modal = document.getElementById('closeup-modal');
@@ -1428,6 +1482,7 @@
   let openSheetId = null;
 
   function openSheet(id) {
+    stopPanMomentum(true);
     closeSheets();
     const sheet = document.getElementById(id);
     if (!sheet) return;
@@ -1502,14 +1557,23 @@
       if (e.key === 'Escape' && openSheetId) closeSheets();
     }, true);
 
-    // Horizontal drag-to-pan strictly clamped within current room
+    // Horizontal drag-to-pan with momentum, strictly clamped within current room
     const stage = document.getElementById('stage-frame');
     let drag = null;
     let suppressClick = false;
 
+    window.addEventListener('pointerdown', function () {
+      suppressClick = false;
+      if (stopPanMomentum(true)) {
+        // A tap that catches a gliding view should only stop it.
+        suppressClick = true;
+      }
+    }, true);
+
     stage.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (e.target.closest('.hud-top, .hud-bottom, .sheet, .modal-backdrop')) return;
+      const t = panNow();
       drag = {
         id: e.pointerId,
         startX: e.clientX,
@@ -1518,11 +1582,19 @@
         startPan: panView.x,
         active: false,
         overscroll: 0,
+        layoutVersion: panLayoutVersion,
+        sceneIndex: state.sceneIndex,
+        samples: [{ t: t, x: panView.x }],
       };
     });
 
     stage.addEventListener('pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id) return;
+      if (drag.layoutVersion !== panLayoutVersion || drag.sceneIndex !== state.sceneIndex) {
+        drag = null;
+        stage.classList.remove('is-dragging');
+        return;
+      }
       const dx = e.clientX - drag.startX;
       const dy = e.clientY - drag.startY;
       if (!drag.active) {
@@ -1542,31 +1614,76 @@
       panView.x = clamped;
       applyPanTransform();
       drag.lastX = e.clientX;
+
+      const t = panNow();
+      const samples = drag.samples;
+      const last = samples[samples.length - 1];
+      if (last.t === t) last.x = clamped;
+      else samples.push({ t: t, x: clamped });
+      // Retain the last 100ms, plus one earlier sample for the window boundary.
+      while (samples.length > 2 && t - samples[1].t >= 100) samples.shift();
     });
+
+    function releaseVelocity(d) {
+      const samples = d.samples;
+      if (samples.length < 2) return 0;
+      const now = panNow();
+      const last = samples[samples.length - 1];
+      if (now - last.t > 70) return 0;
+
+      let first = samples[0];
+      let firstX = first.x;
+      let firstT = first.t;
+      const windowStart = last.t - 100;
+      if (first.t < windowStart) {
+        const second = samples[1];
+        const span = second.t - first.t;
+        const ratio = span > 0 ? Math.min(1, (windowStart - first.t) / span) : 0;
+        firstX = first.x + (second.x - first.x) * ratio;
+        firstT = windowStart;
+      }
+      const elapsed = last.t - firstT;
+      if (elapsed < 4) return 0;
+      return (last.x - firstX) / elapsed;
+    }
 
     const endDrag = function (e) {
       if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
       const d = drag;
       drag = null;
       stage.classList.remove('is-dragging');
-      if (!d.active) return;
+      if (!d.active) {
+        if (suppressClick) setTimeout(function () { suppressClick = false; }, 0);
+        return;
+      }
       suppressClick = true;
       setTimeout(function () { suppressClick = false; }, 0);
       const L = panLimit();
       if (L <= 0) return;
+      if (d.layoutVersion !== panLayoutVersion || d.sceneIndex !== state.sceneIndex) return;
       panView.x = Math.min(0, Math.max(-L, panView.x));
       applyPanTransform();
       state.panHintSeen = true;
       const hint = document.getElementById('pan-hint');
       if (hint) hint.classList.add('hidden');
       rememberPan();
+      const vx = releaseVelocity(d);
+      if (Math.abs(vx) > 0.08) startPanMomentum(vx);
     };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
     window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
     stage.addEventListener('click', function (e) {
       if (suppressClick) { e.stopPropagation(); e.preventDefault(); }
     }, true);
+
+    window.addEventListener('orientationchange', function () { stopPanMomentum(true); });
+    window.addEventListener('blur', function () { stopPanMomentum(true); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopPanMomentum(true);
+    });
+    global.addEventListener('pagehide', function () { stopPanMomentum(true); });
 
     window.addEventListener('resize', function () { layoutPanCanvas(true); });
     window.addEventListener('orientationchange', function () { setTimeout(function () { layoutPanCanvas(true); }, 120); });
